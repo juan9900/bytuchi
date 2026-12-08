@@ -1,0 +1,68 @@
+---
+import { site } from '../data/site';
+---
+<section class="fs" data-section="Formato" data-fs>
+  <div class="fs-pin">
+    <p class="fs-word fs-w1 display" data-fs-w1>El mundo</p>
+    <p class="fs-word fs-w2 display" data-fs-w2><em>se ve en</em></p>
+
+    <div class="fs-frame" data-fs-frame>
+      <video src="/videos/comida-2.mp4" poster="/posters/comida-2.jpg" muted loop playsinline autoplay preload="metadata" data-autoplay></video>
+      <div class="fs-ratio mono"><span data-fs-ratio>16:9</span></div>
+      <div class="fs-ui" data-fs-ui aria-hidden="true">
+        <div class="fs-ui-top mono">Reels</div>
+        <div class="fs-ui-side">
+          <span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><small>24,8k</small></span>
+          <span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4l-.8 3.6A8 8 0 0 1 20 12z"/></svg><small>312</small></span>
+          <span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg><small>1,2k</small></span>
+        </div>
+        <div class="fs-ui-bottom">
+          <strong>{site.handle}</strong>
+          <p>El primer bocado se graba en vertical.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="fs-big display" data-fs-big>Vertical</p>
+    <p class="fs-note mono" data-fs-note>Formato nativo. Sin bordes negros. Sin adaptaciones.</p>
+  </div>
+</section>
+
+<style>
+  .fs-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .fs-word {
+    position: absolute;
+    font-size: clamp(3rem, 9vw, 10rem);
+    color: var(--fg);
+    z-index: 1;
+  }
+  .fs-w1 { top: 12vh; left: var(--gutter); }
+  .fs-w2 { bottom: 12vh; right: var(--gutter); }
+  .fs-frame {
+    position: relative;
+    z-index: 2;
+    width: min(72vw, 1100px);
+    aspect-ratio: 16 / 9;
+    background: #111;
+    will-change: clip-path;
+  }
+  .fs-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fs-ratio { position: absolute; top: 0; left: 0; transform: translate(12px, 12px); background: #000; padding: .3em .6em; border-radius: 4px; z-index: 3; }
+  .fs-ui { position: absolute; inset: 0; z-index: 2; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+  .fs-ui-top { position: absolute; top: 18px; left: 0; right: 0; text-align: center; font-size: .9rem; }
+  .fs-ui-side { position: absolute; right: 12px; bottom: 90px; display: grid; gap: 16px; justify-items: center; text-align: center; }
+  .fs-ui-side small { display: block; font-size: .65rem; font-family: var(--mono); }
+  .fs-ui-bottom { position: absolute; left: 14px; right: 60px; bottom: 18px; font-size: .85rem; line-height: 1.3; }
+  :global(.js) .fs-ui, :global(.js) .fs-big { opacity: 0; }
+  .fs-big {
+    position: absolute;
+    z-index: 3;
+    font-size: clamp(5rem, 22vw, 28rem);
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .fs-note { position: absolute; bottom: calc(var(--gutter) * 1.2); left: 50%; transform: translateX(-50%); color: var(--mute); text-align: center; width: max-content; max-width: 90vw; white-space: normal; }
+  @media (max-width: 760px) {
+    .fs-frame { width: 86vw; }
+  }
+</style>

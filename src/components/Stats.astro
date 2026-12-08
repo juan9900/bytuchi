@@ -1,0 +1,29 @@
+---
+import { stats } from '../data/site';
+---
+<section class="st" data-section="Números">
+  {stats.map((s) => (
+    <div class="st-item" data-stat>
+      <p class="st-val display">
+        <span>{s.prefix}</span><span data-count={s.value}>{s.value}</span><span>{s.suffix}</span>
+      </p>
+      <p class="st-label mono">{s.label}</p>
+    </div>
+  ))}
+  <p class="st-note mono">* cifras de referencia, editables en src/data/site.ts</p>
+</section>
+
+<style>
+  .st { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
+  .st-item { padding: 8vh var(--gutter) 7vh; border-right: 1px solid var(--line); }
+  .st-item:last-of-type { border-right: 0; }
+  .st-item:nth-child(odd) { background: var(--panel); }
+  .st-val { font-size: clamp(4rem, 9vw, 10rem); font-variant-numeric: tabular-nums; }
+  .st-label { margin-top: 1rem; color: var(--mute); }
+  .st-note { position: absolute; right: var(--gutter); bottom: .6rem; font-size: .6rem; color: #444; }
+  @media (max-width: 899px) {
+    .st { grid-template-columns: 1fr 1fr; }
+    .st-item:nth-child(2) { border-right: 0; }
+    .st-item:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+  }
+</style>

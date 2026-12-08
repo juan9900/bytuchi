@@ -1,0 +1,39 @@
+<div class="cursor" data-cursor-el aria-hidden="true">
+  <div class="cursor-dot"></div>
+  <div class="cursor-label mono" data-cursor-label></div>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 150;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cursor { display: block; }
+  }
+  .cursor-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.45s var(--ease);
+  }
+  .cursor-label {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0);
+    color: #000;
+    font-weight: 500;
+    transition: transform 0.45s var(--ease);
+    white-space: nowrap;
+  }
+  :global(.cursor.is-label) .cursor-dot { transform: scale(7.5); }
+  :global(.cursor.is-label) .cursor-label { transform: translate(-50%, -50%) scale(1); }
+  :global(.cursor.is-link) .cursor-dot { transform: scale(3); }
+</style>

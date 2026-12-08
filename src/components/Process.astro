@@ -1,0 +1,63 @@
+---
+import { process } from '../data/site';
+---
+<section class="pr" id="proceso" data-section="Proceso" data-process>
+  <div class="pr-pin">
+    <div class="pr-top">
+      <p class="eyebrow">Cómo trabajo</p>
+      <p class="pr-count mono"><span data-pr-tc>00:00</span> / 00:30</p>
+    </div>
+
+    <div class="pr-stage">
+      {process.map((s) => (
+        <div class="pr-step" data-pr-step>
+          <p class="pr-n display">{s.n}</p>
+          <h3 class="pr-title display">{s.title}</h3>
+          <p class="pr-text">{s.text}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="pr-timeline" aria-hidden="true">
+      <div class="pr-ruler mono">{Array.from({ length: 7 }, (_, i) => <span>00:{String(i * 5).padStart(2, '0')}</span>)}</div>
+      <div class="pr-tracks">
+        <div class="pr-trackrow">
+          {process.map((s, i) => <div class="pr-clip" data-pr-clip style={`flex:${[1.1, 0.9, 1.4, 1.2, 0.8][i]}`}><span>{s.title}</span></div>)}
+        </div>
+        <div class="pr-trackrow pr-audio">
+          {Array.from({ length: 90 }, (_, i) => <i style={`height:${20 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.31)) * 80}%`}></i>)}
+        </div>
+        <div class="pr-playhead" data-pr-head></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pr-pin { position: relative; display: grid; gap: 4rem; grid-template-rows: auto 1fr auto; padding: 14vh var(--gutter) 8vh; }
+  .pr-top { display: flex; justify-content: space-between; align-items: center; }
+  .pr-count { font-variant-numeric: tabular-nums; }
+  .pr-stage { position: relative; display: grid; gap: 3.5rem; }
+  :global(.js) .pr-stage { display: block; }
+  .pr-step { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 3vw; align-content: center; }
+  .pr-n { font-size: clamp(3rem, 8vw, 9rem); color: transparent; -webkit-text-stroke: 1.5px var(--fg); grid-row: span 2; }
+  .pr-title { font-size: clamp(3.5rem, 11vw, 13rem); }
+  .pr-text { max-width: 34ch; font-size: clamp(1.15rem, 1.6vw, 1.7rem); line-height: 1.35; margin-top: 1rem; }
+  :global(.js) .pr-pin { height: 100vh; height: 100svh; gap: 0; }
+  :global(.js) .pr-step { position: absolute; inset: 0; }
+  .pr-timeline { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .pr-ruler { display: flex; justify-content: space-between; color: var(--mute); font-size: .65rem; margin-bottom: .7rem; }
+  .pr-tracks { position: relative; display: grid; gap: 6px; }
+  .pr-trackrow { display: flex; gap: 4px; height: clamp(34px, 5vh, 52px); }
+  .pr-clip { border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: .4em .6em; font-family: var(--mono); font-size: .7rem; text-transform: uppercase; overflow: hidden; white-space: nowrap; transition: background .3s, color .3s; }
+  .pr-clip.is-on { background: var(--fg); color: #000; }
+  .pr-audio { align-items: center; gap: 2px; height: clamp(26px, 4vh, 40px); }
+  .pr-audio i { flex: 1; background: rgba(255,255,255,.28); border-radius: 2px; }
+  .pr-playhead { position: absolute; top: -8px; bottom: -4px; left: 0; width: 2px; background: var(--rec); }
+  .pr-playhead::before { content: ''; position: absolute; top: -6px; left: -5px; border: 6px solid transparent; border-top-color: var(--rec); }
+  @media (max-width: 760px) {
+    .pr-step { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .pr-n { grid-row: auto; }
+    .pr-clip span { display: none; }
+  }
+</style>

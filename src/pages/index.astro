@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Preloader from '../components/Preloader.astro';
+import Nav from '../components/Nav.astro';
+import Cursor from '../components/Cursor.astro';
+import Hero from '../components/Hero.astro';
+import Manifesto from '../components/Manifesto.astro';
+import FormatShift from '../components/FormatShift.astro';
+import Chapters from '../components/Chapters.astro';
+import Process from '../components/Process.astro';
+import Stats from '../components/Stats.astro';
+import Marquee from '../components/Marquee.astro';
+import ReelWall from '../components/ReelWall.astro';
+import Contact from '../components/Contact.astro';
+import Lightbox from '../components/Lightbox.astro';
+
+const frames = Array.from({ length: 40 }, (_, i) => String(i + 1).padStart(3, '0'));
+---
+<Base>
+  <Preloader />
+  <Nav />
+  <Cursor />
+  <div class="strip strip-l" aria-hidden="true">
+    <div class="strip-in">{[...frames, ...frames].map((f) => <span>F{f}</span>)}</div>
+  </div>
+  <div class="strip strip-r" aria-hidden="true">
+    <div class="strip-in">{[...frames, ...frames].map((f) => <span>{f}·9:16</span>)}</div>
+  </div>
+
+  <main>
+    <Hero />
+    <Manifesto />
+    <FormatShift />
+    <Chapters />
+    <Process />
+    <Stats />
+    <Marquee />
+    <ReelWall />
+    <Contact />
+  </main>
+  <Lightbox />
+</Base>
+
+<script>
+  import '../scripts/boot';
+</script>

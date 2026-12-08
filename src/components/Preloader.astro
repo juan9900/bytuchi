@@ -1,0 +1,67 @@
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="pl-shutter pl-top"></div>
+  <div class="pl-shutter pl-bottom"></div>
+  <div class="pl-inner">
+    <svg class="pl-frame" viewBox="0 0 90 160" fill="none">
+      <rect x="1" y="1" width="88" height="158" rx="8" stroke="#f5f3ee" stroke-width="1.2" pathLength="1" />
+    </svg>
+    <div class="pl-meta mono"><span class="rec-dot"></span> REC</div>
+    <div class="pl-count display"><span data-pl-count>00</span></div>
+    <div class="pl-label mono">Cargando en vertical</div>
+  </div>
+</div>
+
+<style>
+  .preloader { display: none; }
+  :global(.js) .preloader {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: all;
+  }
+  .pl-shutter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50.5%;
+    background: #000;
+  }
+  .pl-top { top: 0; }
+  .pl-bottom { bottom: 0; }
+  .pl-inner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .pl-frame {
+    height: min(46vh, 380px);
+    width: auto;
+  }
+  .pl-frame rect {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .pl-meta {
+    position: absolute;
+    top: var(--gutter);
+    left: var(--gutter);
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+  }
+  .pl-count {
+    position: absolute;
+    right: var(--gutter);
+    bottom: calc(var(--gutter) * 0.6);
+    font-size: clamp(6rem, 20vw, 18rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-label {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    color: var(--mute);
+  }
+</style>

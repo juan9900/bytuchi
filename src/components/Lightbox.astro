@@ -1,0 +1,50 @@
+<dialog class="lightbox" data-lightbox aria-label="Reproductor de video">
+  <button class="lb-close mono" data-lb-close data-cursor="link">Cerrar ✕</button>
+  <button class="lb-nav lb-prev display" data-lb-prev aria-label="Anterior" data-cursor="link">←</button>
+  <div class="lb-stage">
+    <video data-lb-video playsinline loop controls></video>
+  </div>
+  <button class="lb-nav lb-next display" data-lb-next aria-label="Siguiente" data-cursor="link">→</button>
+  <p class="lb-title mono" data-lb-title></p>
+</dialog>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: rgba(0, 0, 0, 0.96);
+    color: #fff;
+    display: none;
+    place-items: center;
+    grid-template-columns: 1fr auto 1fr;
+    padding: var(--gutter);
+  }
+  .lightbox[open] { display: grid; }
+  .lightbox::backdrop { background: transparent; }
+  .lb-stage {
+    grid-column: 2;
+    height: min(86vh, 900px);
+    aspect-ratio: 9 / 16;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #111;
+    max-width: calc(100vw - 2 * var(--gutter));
+  }
+  .lb-stage video { width: 100%; height: 100%; object-fit: cover; }
+  .lb-close { position: absolute; top: var(--gutter); right: var(--gutter); font-size: 0.8rem; }
+  .lb-nav { font-size: clamp(2.5rem, 5vw, 5rem); padding: 0 1rem; }
+  .lb-prev { grid-column: 1; justify-self: end; }
+  .lb-next { grid-column: 3; justify-self: start; }
+  .lb-title { position: absolute; left: var(--gutter); bottom: var(--gutter); color: var(--mute); }
+  @media (max-width: 760px) {
+    .lb-nav { position: absolute; bottom: var(--gutter); }
+    .lb-prev { right: 5rem; }
+    .lb-next { right: var(--gutter); }
+    .lb-stage { height: 78vh; }
+  }
+</style>

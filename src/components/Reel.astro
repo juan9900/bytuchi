@@ -1,0 +1,19 @@
+---
+import type { Reel } from '../data/videos';
+interface Props { reel: Reel; index?: number; class?: string; eager?: boolean }
+const { reel, index = 0, class: cls = '', eager = false } = Astro.props;
+---
+<figure
+  class:list={['reel', cls]}
+  data-reel
+  data-src={reel.src}
+  data-title={reel.title}
+  data-cursor="play"
+  tabindex="0"
+  role="button"
+  aria-label={`Ver video: ${reel.title}`}
+>
+  <img src={reel.poster} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width="540" height="960" />
+  <video muted loop playsinline preload="none" aria-hidden="true"></video>
+  <figcaption><span>{reel.brand}</span><span>{String(index + 1).padStart(2, '0')}</span></figcaption>
+</figure>

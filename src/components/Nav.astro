@@ -1,0 +1,76 @@
+---
+import { waLink } from '../data/site';
+---
+<header class="nav" data-nav>
+  <a href="#top" class="nav-logo display" aria-label="bytuchi, inicio">by<span>tuchi</span></a>
+  <div class="nav-tc mono" aria-hidden="true">
+    <span class="rec-dot"></span>
+    <span data-timecode>00:00:00:00</span>
+    <span class="nav-sec" data-section-label>Intro</span>
+  </div>
+  <nav class="nav-links mono">
+    <a href="#trabajo" data-cursor="link">Trabajo</a>
+    <a href="#proceso" data-cursor="link">Proceso</a>
+    <a href={waLink} target="_blank" rel="noopener" class="nav-cta" data-cursor="link">Hablemos</a>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 80;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: calc(var(--gutter) * 0.6) var(--gutter);
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .nav > * { pointer-events: auto; }
+  .nav {
+    transition: transform 0.6s var(--ease), padding 0.6s var(--ease);
+  }
+  .nav-logo {
+    font-size: clamp(2.6rem, 5.4vw, 5.6rem);
+    line-height: 0.9;
+    justify-self: start;
+    transform-origin: left top;
+    transition: transform 0.6s var(--ease);
+  }
+  :global(.nav.is-solid) .nav-logo { transform: scale(0.5); }
+  :global(.nav.is-hidden) { transform: translateY(-110%); }
+  .nav-logo span { -webkit-text-stroke: 1px #fff; color: transparent; }
+  .nav-tc {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-sec { color: var(--mute); min-width: 8ch; }
+  .nav-links {
+    justify-self: end;
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2.4rem);
+    font-size: 0.8rem;
+  }
+  .nav-links a { position: relative; }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease);
+  }
+  .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav-cta { border: 1px solid #fff; padding: 0.55em 1em; border-radius: 99px; }
+  .nav-cta::after { display: none; }
+  @media (max-width: 760px) {
+    .nav { grid-template-columns: 1fr auto; }
+    .nav-tc { display: none; }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+</style>

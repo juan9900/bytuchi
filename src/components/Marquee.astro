@@ -1,0 +1,31 @@
+---
+import { services, brands } from '../data/site';
+const rowA = [...services, ...services];
+const rowB = [...brands, ...brands, ...brands];
+---
+<section class="mq" data-section="Servicios" data-marquee aria-label="Servicios y marcas">
+  <div class="mq-row mq-a" data-mq-row data-dir="-1">
+    <div class="mq-inner display">
+      {[0, 1].map(() => <div class="mq-set">{rowA.map((w, i) => <span class={i % 2 ? 'out' : ''}>{w}<b>✦</b></span>)}</div>)}
+    </div>
+  </div>
+  <div class="mq-row mq-b" data-mq-row data-dir="1">
+    <div class="mq-inner mono">
+      {[0, 1].map(() => <div class="mq-set">{rowB.map((w) => <span>{w}</span>)}</div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .mq { padding: 14vh 0; overflow: hidden; }
+  .mq-row { white-space: nowrap; }
+  .mq-inner { display: flex; width: max-content; will-change: transform; }
+  .mq-set { display: flex; }
+  .mq-a .mq-inner { font-size: clamp(4rem, 12vw, 14rem); }
+  .mq-a span { display: inline-flex; align-items: center; padding-right: .3em; }
+  .mq-a b { font-size: .3em; padding-left: .5em; color: var(--rec); font-weight: 400; }
+  .mq-a .out { color: transparent; -webkit-text-stroke: 1.5px var(--fg); }
+  .mq-b { margin-top: 3vh; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.4rem 0; }
+  .mq-b .mq-inner { font-size: clamp(.9rem, 1.3vw, 1.2rem); color: var(--mute); }
+  .mq-b span { padding: 0 3vw; }
+</style>

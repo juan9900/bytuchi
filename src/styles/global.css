@@ -1,0 +1,253 @@
+:root {
+  --bg: #000;
+  --fg: #f5f3ee;
+  --mute: #8a8a8a;
+  --line: rgba(255, 255, 255, 0.14);
+  --panel: #0d0d0d;
+  --rec: #ff2a2a;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --sans: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --gutter: clamp(16px, 3vw, 48px);
+  --ease: cubic-bezier(0.2, 0, 0.1, 1);
+  --ease-head: cubic-bezier(0.75, 0, 0, 0.35);
+  --serif: "Instrument Serif", Georgia, serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: clamp(1.125rem, 0.4vw + 1rem, 1.375rem);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.js body.is-loading {
+  overflow: hidden;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.eyebrow::before {
+  content: '';
+  width: 2.5em;
+  height: 1px;
+  background: currentColor;
+}
+.rec-dot {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--rec);
+  animation: blink 1.2s steps(2, start) infinite;
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Reel card (shared) ───────────────────────────────── */
+.reel {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: clamp(12px, 1.2vw, 22px);
+  overflow: hidden;
+  background: #111;
+  isolation: isolate;
+}
+.reel img,
+.reel video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel video {
+  opacity: 0;
+  transition: opacity 0.4s, transform 1.2s var(--ease);
+}
+.reel img {
+  transition: transform 1.2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reel:hover img,
+  .reel:hover video {
+    transform: scale(1.07);
+  }
+}
+.reel.is-playing video {
+  opacity: 1;
+}
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.reel figcaption {
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0.8rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Grain ────────────────────────────────────────────── */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.6s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-6%, 4%); }
+  50% { transform: translate(4%, -8%); }
+  75% { transform: translate(-3%, 6%); }
+  100% { transform: translate(5%, -2%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .rec-dot {
+    animation: none;
+  }
+}
+
+/* Acento serif itálico (firma tipográfica) */
+.it,
+.display em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+/* ── Film strips laterales ────────────────────────────── */
+.strip {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 70;
+  width: 22px;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0.55;
+}
+.strip-l { left: 6px; }
+.strip-r { right: 6px; }
+.strip-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: #fff;
+  will-change: transform;
+}
+.strip-in span {
+  height: 64px;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .strip { display: none; }
+}
+
+/* Los estados iniciales ocultos solo existen con la clase .js
+   (sin JS o con movimiento reducido, todo se ve estático). */
