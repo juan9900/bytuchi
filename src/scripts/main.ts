@@ -45,11 +45,11 @@ setupHero();
 setupManifesto();
 setupFormat();
 setupChapters();
+setupSubs();
 setupProcess();
 setupWall();
 setupContact();
 setupReveals();
-setupStats();
 setupNav(); // al final: así sus triggers consideran el espacio de los pins
 
 // ── Preloader ───────────────────────────────────────────────────────────
@@ -329,22 +329,6 @@ function setupProcess() {
   });
 }
 
-// ── Números: frase que se revela, cifras que cuentan, cápsulas que se abren
-function setupStats() {
-  const words = $$('.st-i');
-  const nums = $$<HTMLElement>('[data-count]');
-  nums.forEach((el) => (el.textContent = '0'));
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: '[data-stats]', start: 'top 75%', end: 'center 45%', scrub: 0.8 },
-  });
-  tl.to(words, { y: 0, ease: 'expo.out', stagger: 0.08, duration: 0.6 }, 0)
-    .to('[data-st-pill]', { clipPath: 'inset(0 0% 0 0% round 99px)', ease: 'expo.inOut', stagger: 0.35, duration: 0.6 }, 0.25);
-  nums.forEach((el, i) => {
-    const o = { v: 0 };
-    tl.to(o, { v: Number(el.dataset.count), duration: 0.9, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(o.v))) }, 0.1 + i * 0.35);
-  });
-}
-
 // ── Muro de reels con parallax por columna ──────────────────────────────
 function setupWall() {
   $$('[data-wall-col]').forEach((col) => {
@@ -391,4 +375,27 @@ function setupReveals() {
     });
   });
   addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+// ── Subtítulos tipo reel en cada rubro (karaoke palabra por palabra) ───
+function setupSubs() {
+  $$('[data-subs]').forEach((box) => {
+    const words = $$('.sw', box);
+    const panel = box.closest('[data-ch-panel]')!;
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.4, paused: true });
+    tl.call(() => words.forEach((w) => w.classList.remove('is-past', 'is-now')));
+    words.forEach((w, k) => {
+      tl.call(() => {
+        words[k - 1]?.classList.replace('is-now', 'is-past');
+        w.classList.add('is-now');
+      }, [], 0.1 + k * 0.28);
+    });
+    tl.call(() => words.at(-1)?.classList.replace('is-now', 'is-past'), [], 0.1 + words.length * 0.28);
+    box.classList.add('is-ready');
+    const io = new IntersectionObserver(([e]) => {
+      panel.classList.toggle('is-live', e.isIntersecting);
+      e.isIntersecting ? tl.play() : tl.pause();
+    }, { threshold: 0.4 });
+    io.observe(box);
+  });
 }

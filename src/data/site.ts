@@ -20,29 +20,6 @@ export const waLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
 export const manifesto =
   'No grabo videos. Grabo los tres segundos que deciden si te quedas, si te antojas, si vuelves.';
 
-// Frase de cifras: texto, números que cuentan y cápsulas con video.
-// Ajusta las cifras reales aquí.
-export type StatPart =
-  | { t: 'text'; v: string }
-  | { t: 'num'; v: number }
-  | { t: 'clip'; src: string; poster: string };
-
-export const statement: StatPart[] = [
-  { t: 'text', v: 'Más de' },
-  { t: 'num', v: 350 },
-  { t: 'text', v: 'videos' },
-  { t: 'clip', src: '/videos/comida-1.mp4', poster: '/posters/comida-1.jpg' },
-  { t: 'text', v: 'para' },
-  { t: 'num', v: 60 },
-  { t: 'text', v: 'marcas' },
-  { t: 'clip', src: '/videos/peluqueria-2.mp4', poster: '/posters/peluqueria-2.jpg' },
-  { t: 'text', v: 'que ya suman' },
-  { t: 'num', v: 12 },
-  { t: 'text', v: 'millones' },
-  { t: 'clip', src: '/videos/tiendas-1.mp4', poster: '/posters/tiendas-1.jpg' },
-  { t: 'text', v: 'de vistas.' },
-];
-
 export const process = [
   { n: '01', title: 'Idea', text: 'Conozco tu marca, tu público y lo que te hace distinto. Ahí nace el ángulo.' },
   { n: '02', title: 'Guion', text: 'Hook en los primeros 3 segundos, ritmo y cierre. Nada queda al azar.' },
