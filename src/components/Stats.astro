@@ -1,29 +1,53 @@
 ---
-import { stats } from '../data/site';
+import { statement, type StatPart } from '../data/site';
+// Cada palabra va en su propia máscara para revelarla al hacer scroll
+const parts: StatPart[] = statement.flatMap((p): StatPart[] =>
+  p.t === 'text' ? p.v.split(' ').map((w) => ({ t: 'text' as const, v: w })) : [p],
+);
 ---
-<section class="st" data-section="Números">
-  {stats.map((s) => (
-    <div class="st-item" data-stat>
-      <p class="st-val display">
-        <span>{s.prefix}</span><span data-count={s.value}>{s.value}</span><span>{s.suffix}</span>
-      </p>
-      <p class="st-label mono">{s.label}</p>
-    </div>
-  ))}
-  <p class="st-note mono">* cifras de referencia, editables en src/data/site.ts</p>
+<section class="st" data-section="Números" data-stats>
+  <p class="st-text display">
+    {parts.map((p) =>
+      p.t === 'text' ? (
+        <span class="st-w"><span class="st-i">{p.v}</span></span>
+      ) : p.t === 'num' ? (
+        <span class="st-w"><span class="st-i st-num" data-count={p.v}>{p.v}</span></span>
+      ) : (
+        <span class="st-pill" data-st-pill aria-hidden="true">
+          <video src={p.src} poster={p.poster} muted loop playsinline preload="none" data-autoplay></video>
+        </span>
+      ),
+    )}
+  </p>
 </section>
 
 <style>
-  .st { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
-  .st-item { padding: 8vh var(--gutter) 7vh; border-right: 1px solid var(--line); }
-  .st-item:last-of-type { border-right: 0; }
-  .st-item:nth-child(odd) { background: var(--panel); }
-  .st-val { font-size: clamp(4rem, 9vw, 10rem); font-variant-numeric: tabular-nums; }
-  .st-label { margin-top: 1rem; color: var(--mute); }
-  .st-note { position: absolute; right: var(--gutter); bottom: .6rem; font-size: .6rem; color: #444; }
-  @media (max-width: 899px) {
-    .st { grid-template-columns: 1fr 1fr; }
-    .st-item:nth-child(2) { border-right: 0; }
-    .st-item:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+  .st { padding: 20vh var(--gutter); }
+  .st-text {
+    font-size: clamp(3rem, 8.2vw, 10rem);
+    line-height: 1;
+    color: var(--mute);
+    max-width: 16ch;
+  }
+  .st-w { display: inline-block; overflow: hidden; vertical-align: top; padding-top: 0.06em; margin-right: 0.18em; }
+  .st-i { display: inline-block; }
+  .st-num { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .st-pill {
+    display: inline-block;
+    position: relative;
+    width: 1.7em;
+    height: 0.78em;
+    margin: 0 0.22em 0 0.04em;
+    vertical-align: 0.06em;
+    border-radius: 99px;
+    overflow: hidden;
+    background: #111;
+  }
+  .st-pill video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  :global(.js) .st-i { transform: translateY(105%); }
+  :global(.js) .st-pill { clip-path: inset(0 50% 0 50% round 99px); }
+  @media (max-width: 760px) {
+    .st { padding: 14vh var(--gutter); }
+    .st-text { font-size: clamp(2.6rem, 13vw, 4.4rem); }
   }
 </style>

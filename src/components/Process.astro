@@ -1,21 +1,55 @@
 ---
-import { process } from '../data/site';
+import { process, site } from '../data/site';
+const ideas = ['Público', 'Tendencia', 'Producto estrella', 'Hook', 'Ángulo'];
+const hook = 'Esto es lo primero que vas a querer pedir…';
 ---
 <section class="pr" id="proceso" data-section="Proceso" data-process>
   <div class="pr-pin">
-    <div class="pr-top">
-      <p class="eyebrow">Cómo trabajo</p>
-      <p class="pr-count mono"><span data-pr-tc>00:00</span> / 00:30</p>
-    </div>
+    <div class="pr-main">
+      <div class="pr-stage">
+        {process.map((s) => (
+          <div class="pr-step" data-pr-step>
+            <h3 class="pr-title display">{s.title}</h3>
+            <p class="pr-text">{s.text}</p>
+          </div>
+        ))}
+      </div>
 
-    <div class="pr-stage">
-      {process.map((s) => (
-        <div class="pr-step" data-pr-step>
-          <p class="pr-n display">{s.n}</p>
-          <h3 class="pr-title display">{s.title}</h3>
-          <p class="pr-text">{s.text}</p>
+      <div class="pr-monitor" aria-hidden="true">
+        <video src="/videos/comida-3.mp4" poster="/posters/comida-3.jpg" muted loop playsinline preload="none" data-autoplay></video>
+
+        <!-- 1 · Idea: moodboard de palabras -->
+        <div class="pm pm-idea" data-pm>
+          {ideas.map((w, i) => <span class:list={['pm-word', { keep: w === 'Hook' }]} style={`--i:${i}`}>{w}<i></i></span>)}
         </div>
-      ))}
+
+        <!-- 2 · Guion: el hook se escribe -->
+        <div class="pm pm-guion" data-pm>
+          <p><span data-pm-type data-text={hook}></span><b class="caret"></b></p>
+        </div>
+
+        <!-- 3 · Grabación: visor -->
+        <div class="pm pm-rec" data-pm>
+          <div class="pm-grid"></div>
+          <span class="pm-c tl"></span><span class="pm-c tr"></span><span class="pm-c bl"></span><span class="pm-c br"></span>
+          <div class="pm-rec-top mono"><span><span class="rec-dot"></span> REC</span><span data-pm-tc>00:00:00</span></div>
+          <div class="pm-rec-bot mono"><span>4K · 30</span><span>▮▮▮▯</span></div>
+        </div>
+
+        <!-- 4 · Edición: antes / después -->
+        <div class="pm pm-edit" data-pm>
+          <div class="pm-gray"></div>
+          <div class="pm-lw"><div class="pm-line"></div></div>
+          <span class="pm-lbl a mono">Antes</span><span class="pm-lbl b mono">Después</span>
+        </div>
+
+        <!-- 5 · Publicación: interfaz de reel -->
+        <div class="pm pm-pub" data-pm>
+          <div class="pm-hearts">{Array.from({ length: 7 }, (_, i) => <span style={`--i:${i}`}>♥</span>)}</div>
+          <div class="pm-pub-side mono"><span>♥</span><span data-pm-likes>0</span></div>
+          <div class="pm-pub-bot"><strong>{site.handle}</strong><p>Publicado · Reels · TikTok · Shorts</p></div>
+        </div>
+      </div>
     </div>
 
     <div class="pr-timeline" aria-hidden="true">
@@ -34,30 +68,97 @@ import { process } from '../data/site';
 </section>
 
 <style>
-  .pr-pin { position: relative; display: grid; gap: 4rem; grid-template-rows: auto 1fr auto; padding: 14vh var(--gutter) 8vh; }
-  .pr-top { display: flex; justify-content: space-between; align-items: center; }
-  .pr-count { font-variant-numeric: tabular-nums; }
+  .pr-pin { position: relative; display: grid; gap: 4rem; padding: 14vh var(--gutter) 8vh; }
+  .pr-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5vw; }
   .pr-stage { position: relative; display: grid; gap: 3.5rem; }
-  :global(.js) .pr-stage { display: block; }
-  .pr-step { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 3vw; align-content: center; }
-  .pr-n { font-size: clamp(3rem, 8vw, 9rem); color: transparent; -webkit-text-stroke: 1.5px var(--fg); grid-row: span 2; }
-  .pr-title { font-size: clamp(3.5rem, 11vw, 13rem); }
-  .pr-text { max-width: 34ch; font-size: clamp(1.15rem, 1.6vw, 1.7rem); line-height: 1.35; margin-top: 1rem; }
-  :global(.js) .pr-pin { height: 100vh; height: 100svh; gap: 0; }
-  :global(.js) .pr-step { position: absolute; inset: 0; }
+  .pr-title { font-size: clamp(3.4rem, 10vw, 12rem); }
+  .pr-text { max-width: 32ch; font-size: clamp(1.15rem, 1.6vw, 1.7rem); line-height: 1.35; margin-top: 1rem; }
+
+  /* Monitor vertical */
+  .pr-monitor {
+    position: relative;
+    height: min(64vh, 640px);
+    aspect-ratio: 9 / 16;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #111;
+    box-shadow: 0 0 0 1px var(--line), 0 40px 120px rgba(0, 0, 0, 0.7);
+  }
+  .pr-monitor video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pm { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.5s var(--ease), visibility 0.5s; }
+  .pm.is-on { opacity: 1; visibility: visible; }
+
+  .pm-idea { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.5rem; padding: 1.4rem; background: rgba(0,0,0,.45); }
+  .pm-word { position: relative; font-family: var(--display); text-transform: uppercase; font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1; color: rgba(255,255,255,.55); }
+  .pm-word i { position: absolute; left: -4%; right: -4%; top: 52%; height: 3px; background: var(--fg); transform: scaleX(0); transform-origin: left; }
+  .pm-word.keep { color: #000; background: var(--fg); padding: 0.1em 0.3em; border-radius: 6px; }
+  .pm-word.keep i { display: none; }
+
+  .pm-guion { display: flex; align-items: flex-end; padding: 1.4rem 1.4rem 3.2rem; background: linear-gradient(transparent 40%, rgba(0,0,0,.7)); }
+  .pm-guion p { font-family: var(--display); text-transform: uppercase; font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.02; }
+  .caret { display: inline-block; width: 0.08em; height: 0.9em; background: var(--fg); margin-left: 0.06em; vertical-align: -0.08em; animation: blink 1s steps(2, start) infinite; }
+
+  .pm-grid { position: absolute; inset: 0; background:
+    linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+    linear-gradient(transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+  .pm-c { position: absolute; width: 22px; height: 22px; border: 0 solid #fff; }
+  .pm-c.tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+  .pm-c.tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+  .pm-c.bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+  .pm-c.br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+  .pm-rec-top, .pm-rec-bot { position: absolute; left: 22px; right: 22px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .pm-rec-top { top: 44px; }
+  .pm-rec-bot { bottom: 44px; }
+
+  .pm-gray { position: absolute; inset: 0; backdrop-filter: grayscale(1) contrast(0.9) brightness(0.85); -webkit-backdrop-filter: grayscale(1) contrast(0.9) brightness(0.85); clip-path: inset(0 50% 0 0); }
+  .pm-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--fg); }
+  .pm-edit.is-on .pm-gray { animation: sweepClip 3.2s var(--ease) infinite alternate; }
+  .pm-lw { position: absolute; inset: 0; }
+  .pm-edit.is-on .pm-lw { animation: sweepLine 3.2s var(--ease) infinite alternate; }
+  @keyframes sweepClip { from { clip-path: inset(0 82% 0 0); } to { clip-path: inset(0 18% 0 0); } }
+  @keyframes sweepLine { from { transform: translateX(-32%); } to { transform: translateX(32%); } }
+  .pm-lbl { position: absolute; top: 18px; background: rgba(0,0,0,.6); padding: .3em .6em; border-radius: 4px; }
+  .pm-lbl.a { left: 14px; }
+  .pm-lbl.b { right: 14px; }
+
+  .pm-pub { background: linear-gradient(transparent 55%, rgba(0,0,0,.65)); }
+  .pm-hearts span { position: absolute; right: 22px; bottom: 120px; font-size: 1.4rem; opacity: 0; }
+  .pm-pub.is-on .pm-hearts span { animation: heart 2.4s ease-out infinite; animation-delay: calc(var(--i) * 0.34s); }
+  @keyframes heart {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-30px + var(--i) * 9px), -220px) scale(1.2); }
+  }
+  .pm-pub-side { position: absolute; right: 14px; bottom: 74px; display: grid; justify-items: center; gap: 4px; font-size: .8rem; }
+  .pm-pub-side span:first-child { font-size: 1.6rem; color: #ff3b5c; }
+  .pm-pub-bot { position: absolute; left: 16px; right: 60px; bottom: 18px; font-size: .85rem; line-height: 1.3; }
+
+  /* Timeline */
   .pr-timeline { border-top: 1px solid var(--line); padding-top: 1rem; }
   .pr-ruler { display: flex; justify-content: space-between; color: var(--mute); font-size: .65rem; margin-bottom: .7rem; }
   .pr-tracks { position: relative; display: grid; gap: 6px; }
-  .pr-trackrow { display: flex; gap: 4px; height: clamp(34px, 5vh, 52px); }
+  .pr-trackrow { display: flex; gap: 4px; height: clamp(30px, 5vh, 52px); }
   .pr-clip { border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: .4em .6em; font-family: var(--mono); font-size: .7rem; text-transform: uppercase; overflow: hidden; white-space: nowrap; transition: background .3s, color .3s; }
   .pr-clip.is-on { background: var(--fg); color: #000; }
-  .pr-audio { align-items: center; gap: 2px; height: clamp(26px, 4vh, 40px); }
+  .pr-audio { align-items: center; gap: 2px; height: clamp(22px, 4vh, 40px); }
   .pr-audio i { flex: 1; background: rgba(255,255,255,.28); border-radius: 2px; }
   .pr-playhead { position: absolute; top: -8px; bottom: -4px; left: 0; width: 2px; background: var(--rec); }
   .pr-playhead::before { content: ''; position: absolute; top: -6px; left: -5px; border: 6px solid transparent; border-top-color: var(--rec); }
+
+  /* Con JS: escena fijada, un paso a la vez */
+  :global(.js) .pr-pin { height: 100vh; height: 100svh; grid-template-rows: 1fr auto; gap: 3vh; padding: 12vh var(--gutter) 6vh; }
+  :global(.js) .pr-stage { display: block; height: 100%; }
+  :global(.js) .pr-step { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+
   @media (max-width: 760px) {
-    .pr-step { grid-template-columns: 1fr; grid-template-rows: auto; }
-    .pr-n { grid-row: auto; }
+    .pr-main { grid-template-columns: 1fr; gap: 2rem; }
+    .pr-monitor { order: -1; height: 46svh; justify-self: center; border-radius: 18px; }
     .pr-clip span { display: none; }
+    .pr-ruler span:nth-child(even) { display: none; }
+    :global(.js) .pr-pin { padding: 80px var(--gutter) 4svh; gap: 2svh; }
+    :global(.js) .pr-main { grid-template-rows: auto 1fr; align-items: stretch; gap: 2svh; }
+    :global(.js) .pr-step { justify-content: flex-start; }
+    .pr-title { font-size: clamp(3rem, 15vw, 4.6rem); }
+    .pr-text { font-size: 1.05rem; margin-top: .5rem; }
   }
 </style>

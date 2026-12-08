@@ -79,7 +79,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
     return t;
   });
   const videos: HTMLVideoElement[] = [];
-  const videoTex = reels.slice(0, mobile ? 3 : 6).map((_r, i) => {
+  const videoTex = reels.slice(0, mobile ? 2 : 6).map((_r, i) => {
     const v = document.createElement('video');
     v.src = reels[(i * 3) % reels.length].src;
     v.muted = true;
@@ -97,7 +97,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
   const W = 1.8;
   const H = W * (16 / 9);
   const geo = new THREE.PlaneGeometry(W, H, 24, 24);
-  const COUNT = mobile ? 18 : 34;
+  const COUNT = mobile ? 14 : 34;
   const planes: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[] = [];
   const golden = Math.PI * (3 - Math.sqrt(5));
 

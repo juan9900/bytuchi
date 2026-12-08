@@ -42,9 +42,13 @@
   .lb-next { grid-column: 3; justify-self: start; }
   .lb-title { position: absolute; left: var(--gutter); bottom: var(--gutter); color: var(--mute); }
   @media (max-width: 760px) {
-    .lb-nav { position: absolute; bottom: var(--gutter); }
-    .lb-prev { right: 5rem; }
-    .lb-next { right: var(--gutter); }
-    .lb-stage { height: 78vh; }
+    .lightbox { padding: 12px 12px 0; align-content: start; grid-template-columns: 1fr; }
+    .lb-stage { grid-column: 1; height: calc(100svh - 96px); max-width: 100%; width: auto; justify-self: center; border-radius: 16px; }
+    .lb-stage video::-webkit-media-controls { display: none !important; }
+    .lb-nav { position: absolute; bottom: 14px; min-width: 56px; min-height: 56px; font-size: 2.2rem; padding: 0; }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+    .lb-close { top: auto; bottom: 26px; right: auto; left: 50%; transform: translateX(-50%); min-height: 44px; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 99px; }
+    .lb-title { display: none; }
   }
 </style>

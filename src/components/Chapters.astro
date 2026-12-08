@@ -1,25 +1,20 @@
 ---
 import { categories, byCategory } from '../data/videos';
 import Reel from './Reel.astro';
-const total = String(categories.length).padStart(2, '0');
 ---
 <section class="ch" id="trabajo" data-section="Trabajo" data-chapters>
   <div class="ch-head">
-    <p class="eyebrow">Trabajo seleccionado</p>
-    <h2 class="display ch-h2" data-reveal>Cinco rubros.<br /><em>un mismo formato.</em></h2>
+    <h2 class="display ch-h2" data-reveal>Cinco rubros.<br /><span class="out">Un mismo formato.</span></h2>
   </div>
 
   <div class="ch-pin" data-ch-pin>
-    <div class="ch-progress mono" aria-hidden="true">
-      <span data-ch-index>01</span><div class="ch-bar"><span data-ch-bar></span></div><span>{total}</span>
-    </div>
+    <div class="ch-progress" aria-hidden="true"><div class="ch-bar"><span data-ch-bar></span></div></div>
     <div class="ch-track" data-ch-track>
-      {categories.map((c, i) => {
+      {categories.map((c) => {
         const list = byCategory(c.id).slice(0, 3);
         return (
           <article class="ch-panel" data-ch-panel>
             <div class="ch-copy">
-              <p class="ch-num display">{String(i + 1).padStart(2, '0')}</p>
               <h3 class="ch-name display" data-ch-name>{c.name}</h3>
               <p class="ch-blurb">{c.blurb}</p>
               <ul class="ch-tags mono">{c.tags.map((t) => <li>{t}</li>)}</ul>
@@ -35,43 +30,55 @@ const total = String(categories.length).padStart(2, '0');
 </section>
 
 <style>
-  .ch-head { padding: 14vh var(--gutter) 6vh; }
-  .ch-h2 { margin-top: 1.5rem; font-size: clamp(3.2rem, 9vw, 11rem); }
+  .ch-head { padding: 14vh var(--gutter) 4vh; }
+  .ch-h2 { font-size: clamp(3.2rem, 9vw, 11rem); }
   .ch-pin { position: relative; overflow: hidden; }
   .ch-copy { position: relative; z-index: 2; }
-  .ch-num { font-size: clamp(1.4rem, 2vw, 2rem); color: var(--mute); }
-  .ch-name { font-size: clamp(4rem, 11vw, 13rem); margin: 0.2em 0 0.25em; }
+  .ch-name { font-size: clamp(4rem, 15vw, 13rem); margin-bottom: 0.25em; }
   .ch-blurb { max-width: 30ch; font-size: clamp(1.15rem, 1.5vw, 1.6rem); line-height: 1.35; }
-  .ch-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
-  .ch-tags li { border: 1px solid var(--line); border-radius: 99px; padding: .45em .9em; }
-
-  /* Base (móvil, sin JS, movimiento reducido): capítulos apilados */
+  .ch-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+  .ch-tags li { border: 1px solid var(--line); border-radius: 99px; padding: .5em .95em; }
   .ch-progress { display: none; }
-  .ch-panel { display: grid; gap: 2.5rem; padding: 10vh var(--gutter); border-top: 1px solid var(--line); }
-  .ch-fan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .ch-fan :global(.ch-card) { width: 100%; }
 
-  /* Escritorio con JS: scroll horizontal fijado */
+  /* Base (móvil, sin JS, movimiento reducido): rubros apilados con carrusel de reels */
+  .ch-panel { display: grid; gap: 2rem; padding: 7vh 0; }
+  .ch-copy { padding: 0 var(--gutter); }
+  .ch-fan {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 var(--gutter);
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ch-fan::-webkit-scrollbar { display: none; }
+  .ch-fan :global(.ch-card) { flex: 0 0 min(72vw, 360px); scroll-snap-align: center; }
+
+  /* Escritorio con JS: scroll horizontal fijado, cada rubro contiene su abanico */
   @media (min-width: 900px) {
+    .ch-panel { padding: 10vh var(--gutter); }
+    .ch-copy { padding: 0; }
+    .ch-fan { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; padding: 0; }
+    .ch-fan :global(.ch-card) { flex: none; }
     :global(.js) .ch-track { display: flex; width: max-content; }
     :global(.js) .ch-panel {
-      width: 86vw;
+      width: 88vw;
       height: 100vh;
       height: 100svh;
-      grid-template-columns: 1fr 1.1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: center;
-      gap: 6vw;
-      padding: 12vh var(--gutter) 14vh;
-      border-top: 0;
-      border-left: 1px solid var(--line);
+      gap: 4vw;
+      padding: 12vh 5vw 14vh;
+      overflow: clip;
     }
-    :global(.js) .ch-fan { position: relative; height: min(70vh, 720px); display: grid; place-items: center; }
+    :global(.js) .ch-fan { position: relative; height: min(62vh, 640px); display: grid; place-items: center; }
     :global(.js) .ch-fan :global(.ch-card) { position: absolute; height: 100%; width: auto; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
     :global(.js) .ch-progress {
-      position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: calc(var(--gutter) * 0.8);
-      display: flex; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums;
+      display: block; position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: calc(var(--gutter) * 0.8);
     }
   }
-  .ch-bar { flex: 1; height: 1px; background: var(--line); }
+  .ch-bar { height: 1px; background: var(--line); }
   .ch-bar span { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(0); }
 </style>

@@ -4,9 +4,8 @@ const words = manifesto.split(' ');
 ---
 <section class="manifesto" data-section="Manifiesto" data-manifesto>
   <div class="mf-inner">
-    <p class="eyebrow">Manifiesto</p>
     <p class="mf-text">
-      {words.map((w) => <span class:list={['mw', { it: /^(tres|segundos|vuelves.)$/.test(w) }]}>{w} </span>)}
+      {words.map((w) => <span class:list={['mw', { out: /^(tres|segundos|vuelves.)$/.test(w) }]}>{w} </span>)}
     </p>
     <div class="mf-clock mono" aria-hidden="true">
       <span>Hook</span>
@@ -20,7 +19,6 @@ const words = manifesto.split(' ');
   .manifesto { position: relative; height: 100vh; height: 100svh; display: grid; align-items: center; padding: 0 var(--gutter); }
   .mf-inner { max-width: 1500px; margin: 0 auto; width: 100%; }
   .mf-text {
-    margin-top: 2.5rem;
     font-family: var(--display);
     text-transform: uppercase;
     font-size: clamp(2.6rem, 6.4vw, 7.5rem);

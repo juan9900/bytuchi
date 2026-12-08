@@ -20,7 +20,7 @@ export function initLightbox({ gsap, onOpen, onClose }: Opts = {}) {
   const show = (i: number) => {
     idx = (i + items.length) % items.length;
     video.src = items[idx].src;
-    title.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')} — ${items[idx].title}`;
+    title.textContent = items[idx].title;
     video.play().catch(() => {});
   };
 
@@ -74,4 +74,14 @@ export function initLightbox({ gsap, onOpen, onClose }: Opts = {}) {
   dlg.querySelector('[data-lb-next]')!.addEventListener('click', () => show(idx + 1));
   dlg.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(idx - 1));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+
+  // Móvil: deslizar ← → cambia de video, deslizar ↓ cierra
+  let sx = 0, sy = 0;
+  dlg.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
+    else if (dy > 90) close();
+  }, { passive: true });
 }

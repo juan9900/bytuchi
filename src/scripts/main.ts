@@ -9,6 +9,8 @@ import { initLightbox } from './lightbox';
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 CustomEase.create('head', '0.75, 0, 0, 0.35');
 CustomEase.create('soft', '0.2, 0, 0.1, 1');
+ScrollTrigger.config({ ignoreMobileResize: true });
+const isMobile = () => innerWidth < 760;
 
 const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
@@ -39,13 +41,11 @@ runPreloader().then(() => {
   intro();
 });
 
-setupStrips();
 setupHero();
 setupManifesto();
 setupFormat();
 setupChapters();
 setupProcess();
-setupMarquee();
 setupWall();
 setupContact();
 setupReveals();
@@ -88,7 +88,7 @@ function intro() {
   gsap.fromTo('.hc-i', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: { each: 0.06, from: 'center' } });
   gsap.from('[data-hero-sub]', { opacity: 0, y: 20, duration: 1, delay: 0.5, stagger: 0.1, ease: 'soft' });
   gsap.from('.vf > *', { opacity: 0, duration: 1.2, delay: 0.3, stagger: 0.04 });
-  gsap.from('[data-nav] > *', { opacity: 0, y: -12, duration: 1, delay: 0.4, stagger: 0.08, ease: 'soft' });
+  gsap.from('[data-nav] > *', { opacity: 0, y: -12, duration: 1, delay: 0.4, stagger: 0.08, ease: 'soft', clearProps: 'transform' });
 }
 
 // ── Nav: timecode + sección actual ──────────────────────────────────────
@@ -126,27 +126,13 @@ function setupNav() {
   });
 }
 
-// ── Film strips laterales: se mueven con la inercia del scroll ─────────
-function setupStrips() {
-  const l = $('.strip-l .strip-in'), r = $('.strip-r .strip-in');
-  if (!l) return;
-  const h = l.scrollHeight / 2;
-  let y = 0;
-  gsap.ticker.add(() => {
-    y += 0.25 + Math.abs(scrollVelocity()) * 14;
-    const v = y % h;
-    gsap.set(l, { y: -v });
-    gsap.set(r, { y: v - h });
-  });
-}
-
 // ── Hero 3D ─────────────────────────────────────────────────────────────
 function setupHero() {
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: '.hero',
       start: 'top top',
-      end: '+=150%',
+      end: () => (isMobile() ? '+=110%' : '+=150%'),
       pin: '[data-hero]',
       scrub: true,
       onUpdate: (self) => hero?.setProgress(self.progress),
@@ -170,7 +156,7 @@ function setupManifesto() {
     scrollTrigger: {
       trigger: '[data-manifesto]',
       start: 'top top',
-      end: '+=140%',
+      end: () => (isMobile() ? '+=90%' : '+=140%'),
       pin: true,
       scrub: 0.6,
       onUpdate: (s) => (time.textContent = `${(s.progress * 3).toFixed(1)}s`),
@@ -205,7 +191,7 @@ function setupFormat() {
     scrollTrigger: {
       trigger: '[data-fs]',
       start: 'top top',
-      end: '+=260%',
+      end: () => (isMobile() ? '+=170%' : '+=260%'),
       pin: true,
       scrub: 0.8,
       invalidateOnRefresh: true,
@@ -230,7 +216,6 @@ function setupChapters() {
   mm.add('(min-width: 900px)', () => {
     const track = $('[data-ch-track]');
     const panels = $$('[data-ch-panel]');
-    const idx = $('[data-ch-index]');
     const dist = () => track.scrollWidth - innerWidth;
     const move = gsap.to(track, {
       x: () => -dist(),
@@ -244,7 +229,6 @@ function setupChapters() {
         invalidateOnRefresh: true,
         onUpdate: (s) => {
           gsap.set('[data-ch-bar]', { scaleX: s.progress });
-          idx.textContent = String(Math.min(panels.length, Math.floor(s.progress * panels.length * 0.999) + 1)).padStart(2, '0');
         },
       },
     });
@@ -255,7 +239,7 @@ function setupChapters() {
       });
       fanTl.fromTo(cards,
         { xPercent: 0, rotation: 0, scale: 0.86, y: 40 },
-        { xPercent: (j) => (j - 1) * 58, rotation: (j) => (j - 1) * 6, scale: (j) => (j === 1 ? 1 : 0.9), y: (j) => (j === 1 ? 0 : 30), ease: 'none' });
+        { xPercent: (j) => (j - 1) * 36, rotation: (j) => (j - 1) * 5, scale: (j) => (j === 1 ? 1 : 0.9), y: (j) => (j === 1 ? 0 : 30), ease: 'none' });
       gsap.fromTo($('[data-ch-name]', p), { xPercent: i === 0 ? 0 : 25 }, {
         xPercent: -8, ease: 'none',
         scrollTrigger: { trigger: p, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
@@ -265,19 +249,57 @@ function setupChapters() {
   });
   mm.add('(max-width: 899px)', () => {
     $$('[data-ch-panel]').forEach((p) => {
-      gsap.from($$('.ch-card', p), { y: 60, opacity: 0, stagger: 0.1, duration: 1, ease: 'soft', scrollTrigger: { trigger: p, start: 'top 75%' } });
+      gsap.from($$('.ch-card', p), { x: 80, opacity: 0, stagger: 0.08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 70%' } });
     });
   });
 }
 
-// ── Proceso (timeline de editor) ────────────────────────────────────────
+// ── Proceso: timeline de editor + monitor vertical con una capa por paso
 function setupProcess() {
   const steps = $$('[data-pr-step]');
+  const layers = $$('[data-pm]');
   const clips = $$('[data-pr-clip]');
   const head = $('[data-pr-head]');
-  const tc = $('[data-pr-tc]');
+  const typeEl = $('[data-pm-type]');
+  const likes = $('[data-pm-likes]');
+  const recTc = $('[data-pm-tc]');
   let current = -1;
+  let layerTl: gsap.core.Timeline | null = null;
   gsap.set(steps, { autoAlpha: 0 });
+
+  // Animación interna de cada capa del monitor
+  const enter: Array<(tl: gsap.core.Timeline) => void> = [
+    (tl) => {
+      const words = $$('.pm-word', layers[0]);
+      tl.fromTo(words, { opacity: 0, x: -20 }, { opacity: 1, x: 0, stagger: 0.12, duration: 0.5, ease: 'expo.out' })
+        .fromTo($$('.pm-word:not(.keep) i', layers[0]), { scaleX: 0 }, { scaleX: 1, stagger: 0.18, duration: 0.35, ease: 'power2.inOut' }, '+=0.2');
+    },
+    (tl) => {
+      const text = typeEl.dataset.text ?? '';
+      const o = { n: 0 };
+      tl.fromTo(o, { n: 0 }, { n: text.length, duration: text.length * 0.045, ease: 'none', onUpdate: () => (typeEl.textContent = text.slice(0, Math.round(o.n))) });
+    },
+    (tl) => {
+      const o = { s: 0 };
+      tl.fromTo(o, { s: 0 }, {
+        s: 59, duration: 59, ease: 'none',
+        onUpdate: () => {
+          const sec = Math.floor(o.s);
+          const f = Math.floor((o.s % 1) * 30);
+          recTc.textContent = `00:${String(sec).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+        },
+      });
+    },
+    () => {},
+    (tl) => {
+      const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, {
+        v: 24800, duration: 2.4, ease: 'expo.out',
+        onUpdate: () => (likes.textContent = o.v >= 1000 ? `${(o.v / 1000).toFixed(1).replace('.', ',')}k` : String(Math.round(o.v))),
+      });
+    },
+  ];
+
   const go = (i: number) => {
     if (i === current) return;
     const prev = steps[current];
@@ -285,56 +307,41 @@ function setupProcess() {
     if (prev) gsap.to(prev, { autoAlpha: 0, y: -30, duration: 0.4, ease: 'head', overwrite: true });
     const el = steps[i];
     gsap.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'soft', overwrite: true });
-    gsap.fromTo($$('.pr-title, .pr-text, .pr-n', el), { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'expo.out' });
+    gsap.fromTo($$('.pr-title, .pr-text', el), { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'expo.out' });
     clips.forEach((c, j) => c.classList.toggle('is-on', j <= i));
+    layers.forEach((l, j) => l.classList.toggle('is-on', j === i));
+    layerTl?.kill();
+    layerTl = gsap.timeline();
+    enter[i]?.(layerTl);
   };
   go(0);
   ScrollTrigger.create({
     trigger: '[data-process]',
     start: 'top top',
-    end: '+=420%',
+    end: () => (isMobile() ? '+=300%' : '+=420%'),
     pin: true,
     scrub: true,
+    invalidateOnRefresh: true,
     onUpdate: (s) => {
       gsap.set(head, { x: s.progress * (head.parentElement!.clientWidth - 2) });
-      tc.textContent = `00:${String(Math.floor(s.progress * 30)).padStart(2, '0')}`;
       go(Math.min(steps.length - 1, Math.floor(s.progress * steps.length)));
     },
   });
 }
 
-// ── Números ─────────────────────────────────────────────────────────────
+// ── Números: frase que se revela, cifras que cuentan, cápsulas que se abren
 function setupStats() {
-  $$('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count);
-    el.textContent = '0';
-    const o = { v: 0 };
-    gsap.to(o, {
-      v: end, duration: 2.2, ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      onUpdate: () => (el.textContent = String(Math.round(o.v))),
-    });
+  const words = $$('.st-i');
+  const nums = $$<HTMLElement>('[data-count]');
+  nums.forEach((el) => (el.textContent = '0'));
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: '[data-stats]', start: 'top 75%', end: 'center 45%', scrub: 0.8 },
   });
-}
-
-// ── Marquee que reacciona a la velocidad ───────────────────────────────
-function setupMarquee() {
-  $$('[data-mq-row]').forEach((row) => {
-    const inner = $('.mq-inner', row);
-    const dir = Number(row.dataset.dir);
-    let x = 0, skew = 0, sign = 1, on = false;
-    ScrollTrigger.create({ trigger: row, start: 'top bottom', end: 'bottom top', onToggle: (st) => (on = st.isActive) });
-    gsap.ticker.add(() => {
-      if (!on) return;
-      const v = scrollVelocity();
-      if (Math.abs(v) > 0.02) sign = Math.sign(v);
-      const w = inner.scrollWidth / 2;
-      x += (0.6 + Math.abs(v) * 10) * dir * sign;
-      if (x <= -w) x += w;
-      if (x > 0) x -= w;
-      skew += (v * -8 - skew) * 0.1;
-      gsap.set(inner, { x, skewX: dir < 0 ? skew : 0 });
-    });
+  tl.to(words, { y: 0, ease: 'expo.out', stagger: 0.08, duration: 0.6 }, 0)
+    .to('[data-st-pill]', { clipPath: 'inset(0 0% 0 0% round 99px)', ease: 'expo.inOut', stagger: 0.35, duration: 0.6 }, 0.25);
+  nums.forEach((el, i) => {
+    const o = { v: 0 };
+    tl.to(o, { v: Number(el.dataset.count), duration: 0.9, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(o.v))) }, 0.1 + i * 0.35);
   });
 }
 

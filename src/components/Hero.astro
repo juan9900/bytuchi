@@ -18,7 +18,7 @@ const word = 'BYTUCHI';
 
     <div class="hero-foot">
       <p class="hero-sub" data-hero-sub>
-        Contenido <em>vertical</em> para marcas que quieren detener el scroll.
+        Contenido <strong>vertical</strong> para marcas que quieren detener el scroll.
       </p>
       <p class="hero-scroll mono" data-hero-sub>Scroll <span class="arrow">↓</span></p>
     </div>
@@ -41,10 +41,22 @@ const word = 'BYTUCHI';
     width: 100%;
     height: 100%;
   }
+  /* Degradados para que las cards no se vean cortadas en los bordes */
+  .hero-pin::before,
+  .hero-pin::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero-pin::before { top: 0; height: 22%; background: linear-gradient(#000, transparent); }
+  .hero-pin::after { bottom: 0; height: 38%; background: linear-gradient(transparent, rgba(0,0,0,.85) 60%, #000); }
   .hero-title {
     position: relative;
     z-index: 3;
-    font-size: clamp(5.5rem, 21vw, 26rem);
+    font-size: clamp(5.5rem, 24vw, 26rem);
     display: flex;
     mix-blend-mode: difference;
     pointer-events: none;
@@ -53,7 +65,7 @@ const word = 'BYTUCHI';
   .hc { display: inline-block; overflow: hidden; padding-top: 0.04em; }
   .hc-i { display: inline-block; }
   :global(.js) .hc-i { transform: translateY(110%); }
-  .vf { position: absolute; inset: clamp(70px, 9vh, 110px) var(--gutter) clamp(90px, 13vh, 140px); pointer-events: none; z-index: 2; }
+  .vf { position: absolute; inset: clamp(110px, 15vh, 150px) var(--gutter) clamp(90px, 13vh, 140px); pointer-events: none; z-index: 2; }
   .vf-c { position: absolute; width: 28px; height: 28px; border: 0 solid rgba(255,255,255,.7); }
   .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
   .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
@@ -78,7 +90,7 @@ const word = 'BYTUCHI';
     gap: 2rem;
   }
   .hero-sub { max-width: 26ch; font-size: clamp(1.2rem, 1.6vw, 1.7rem); line-height: 1.25; }
-  .hero-sub em { font-family: var(--serif); font-style: italic; font-size: 1.15em; }
+  .hero-sub strong { font-weight: 600; }
   .hero-scroll .arrow { display: inline-block; animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(5px); } }
   @media (max-width: 760px) {

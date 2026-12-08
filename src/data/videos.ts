@@ -27,7 +27,7 @@ export const reels: Reel[] = Object.entries(counts).flatMap(([cat, n]) =>
     src: `/videos/${cat}-${i + 1}.mp4`,
     poster: `/posters/${cat}-${i + 1}.jpg`,
     category: cat as Category,
-    brand: `Marca ${String(i + 1).padStart(2, '0')}`,
+    brand: categories.find((c) => c.id === cat)!.tags[i % 4],
     title: `${categories.find((c) => c.id === cat)!.name} — proyecto ${i + 1}`,
   })),
 );

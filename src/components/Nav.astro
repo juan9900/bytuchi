@@ -22,25 +22,38 @@ import { waLink } from '../data/site';
     z-index: 80;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: 44px;
     align-items: center;
-    padding: calc(var(--gutter) * 0.6) var(--gutter);
-    mix-blend-mode: difference;
-    pointer-events: none;
+    padding: 14px var(--gutter);
+    transition: transform 0.6s var(--ease);
   }
-  .nav > * { pointer-events: auto; }
-  .nav {
-    transition: transform 0.6s var(--ease), padding 0.6s var(--ease);
+  /* Fondo negro al hacer scroll */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #000;
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
   }
+  :global(.nav.is-solid)::before { opacity: 1; }
+  :global(.nav.is-hidden) { transform: translateY(-110%); }
+
+  /* Logo grande arriba; se compacta dentro de la barra al hacer scroll */
   .nav-logo {
-    font-size: clamp(2.6rem, 5.4vw, 5.6rem);
-    line-height: 0.9;
+    align-self: start;
     justify-self: start;
+    font-size: clamp(3rem, 5.4vw, 5.6rem);
+    line-height: 0.82;
+    padding-top: 0.14em;
     transform-origin: left top;
     transition: transform 0.6s var(--ease);
   }
   :global(.nav.is-solid) .nav-logo { transform: scale(0.5); }
-  :global(.nav.is-hidden) { transform: translateY(-110%); }
-  .nav-logo span { -webkit-text-stroke: 1px #fff; color: transparent; }
+  .nav-logo span { -webkit-text-stroke: 1px var(--fg); color: transparent; }
+
   .nav-tc {
     display: flex;
     align-items: center;
@@ -51,14 +64,16 @@ import { waLink } from '../data/site';
   .nav-links {
     justify-self: end;
     display: flex;
+    align-items: center;
     gap: clamp(1rem, 2.2vw, 2.4rem);
     font-size: 0.8rem;
+    line-height: 1;
   }
-  .nav-links a { position: relative; }
+  .nav-links a { position: relative; display: inline-flex; align-items: center; min-height: 44px; }
   .nav-links a::after {
     content: '';
     position: absolute;
-    left: 0; right: 0; bottom: -4px;
+    left: 0; right: 0; bottom: 12px;
     height: 1px;
     background: currentColor;
     transform: scaleX(0);
@@ -66,10 +81,11 @@ import { waLink } from '../data/site';
     transition: transform 0.5s var(--ease);
   }
   .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
-  .nav-cta { border: 1px solid #fff; padding: 0.55em 1em; border-radius: 99px; }
+  .nav-cta { border: 1px solid var(--fg); padding: 0 1.1em; border-radius: 99px; transition: background 0.3s, color 0.3s; }
+  .nav-cta:hover { background: var(--fg); color: #000; }
   .nav-cta::after { display: none; }
   @media (max-width: 760px) {
-    .nav { grid-template-columns: 1fr auto; }
+    .nav { grid-template-columns: 1fr auto; padding: 10px var(--gutter); }
     .nav-tc { display: none; }
     .nav-links a:not(.nav-cta) { display: none; }
   }
