@@ -148,7 +148,8 @@ function setupHero() {
   });
   const chars = $$('.hc');
   const mid = (chars.length - 1) / 2;
-  tl.to(chars, { xPercent: (i) => (i - mid) * 160, yPercent: (i) => Math.abs(i - mid) * -12, opacity: 0, ease: 'power1.in', duration: 1 }, 0)
+  const title = $('[data-hero-title]');
+  tl.to(chars, { x: (i) => (i - mid) * title.offsetWidth * 0.2, yPercent: (i) => Math.abs(i - mid) * -12, opacity: 0, ease: 'power1.in', duration: 1 }, 0)
     .to('[data-hero-title]', { scale: 1.25, ease: 'none', duration: 1 }, 0)
     .to('[data-hero-sub]', { opacity: 0, y: -30, duration: 0.3 }, 0)
     .to('.vf', { opacity: 0, duration: 0.2 }, 0.8);
@@ -182,7 +183,7 @@ function setupFormat() {
   const dims = () => {
     const startW = Math.min(innerWidth * (innerWidth < 760 ? 0.86 : 0.72), 1100);
     const boxH = Math.min(innerHeight * 0.76, 820);
-    const endW = Math.min(startW, (boxH * 9) / 16);
+    const endW = Math.min(startW * (isMobile() ? 0.74 : 1), (boxH * 9) / 16);
     const endH = (endW * 16) / 9;
     return { startW, boxH, iy0: (boxH - (startW * 9) / 16) / 2, ix1: (startW - endW) / 2, iy1: (boxH - endH) / 2 };
   };
@@ -198,9 +199,9 @@ function setupFormat() {
     scrollTrigger: {
       trigger: '[data-fs]',
       start: 'top top',
-      end: () => (isMobile() ? '+=170%' : '+=260%'),
+      end: () => (isMobile() ? '+=280%' : '+=260%'),
       pin: true,
-      scrub: 0.8,
+      scrub: 1.2,
       invalidateOnRefresh: true,
       onUpdate: (s) => (ratio.textContent = s.progress > 0.42 ? '9:16' : '16:9'),
     },
@@ -209,8 +210,8 @@ function setupFormat() {
     .to('[data-fs-w2]', { xPercent: 120, opacity: 0, ease: 'head', duration: 1 }, 0.2)
     .fromTo(frame,
       { clipPath: () => `inset(${d.iy0}px 0px ${d.iy0}px 0px round 6px)`, rotation: -4 },
-      { clipPath: () => `inset(${d.iy1}px ${d.ix1}px ${d.iy1}px ${d.ix1}px round 28px)`, rotation: 0, ease: 'expo.inOut', duration: 1.6 }, 0.25)
-    .fromTo(label, { x: 12, y: () => d.iy0 + 12 }, { x: () => d.ix1 + 12, y: () => d.iy1 + 12, ease: 'expo.inOut', duration: 1.6 }, 0.25)
+      { clipPath: () => `inset(${d.iy1}px ${d.ix1}px ${d.iy1}px ${d.ix1}px round 28px)`, rotation: 0, ease: 'power2.inOut', duration: 1.6 }, 0.25)
+    .fromTo(label, { x: 12, y: () => d.iy0 + 12 }, { x: () => d.ix1 + 12, y: () => d.iy1 + 12, ease: 'power2.inOut', duration: 1.6 }, 0.25)
     .fromTo('[data-fs-big]', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'soft' }, 1.55)
     .to('[data-fs-ui]', { opacity: 1, duration: 0.5 }, 1.75)
     .to('[data-fs-big]', { yPercent: -18, duration: 0.8, ease: 'none' }, 2.3)

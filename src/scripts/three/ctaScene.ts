@@ -82,11 +82,13 @@ export function createCtaScene(canvas: HTMLCanvasElement) {
   addEventListener('resize', build);
 
   const target = new THREE.Vector2(9999, 9999);
-  canvas.parentElement!.addEventListener('pointermove', (e) => {
+  // En pantallas táctiles no hay cursor: el efecto quedaba "pegado" donde estaba el dedo
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer) canvas.parentElement!.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     target.set(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2));
   });
-  canvas.parentElement!.addEventListener('pointerleave', () => target.set(9999, 9999));
+  if (finePointer) canvas.parentElement!.addEventListener('pointerleave', () => target.set(9999, 9999));
 
   let visible = false;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
