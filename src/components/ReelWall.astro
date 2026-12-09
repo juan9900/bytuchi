@@ -7,7 +7,6 @@ const columns = Array.from({ length: cols }, (_, c) => reels.filter((_, i) => i 
 <section class="rw" data-section="Muro" data-wall>
   <div class="rw-head">
     <h2 class="display rw-h2" data-reveal>+350 videos.<br /><span class="out">algunos favoritos.</span></h2>
-    <p class="rw-p">Cada pieza pensada para un pulgar que no se detiene. Toca cualquiera para verla en grande.</p>
   </div>
   <div class="rw-grid">
     {columns.map((col, c) => (
@@ -22,7 +21,6 @@ const columns = Array.from({ length: cols }, (_, c) => reels.filter((_, i) => i 
   .rw { padding: 16vh var(--gutter) 10vh; overflow: hidden; }
   .rw-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 10vh; }
   .rw-h2 { font-size: clamp(3.2rem, 8.5vw, 10rem); }
-  .rw-p { max-width: 28ch; font-size: clamp(1.1rem, 1.4vw, 1.5rem); line-height: 1.35; color: #cfcfcf; }
   .rw-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.4vw, 24px); align-items: start; }
   .rw-col { display: grid; gap: clamp(10px, 1.4vw, 24px); }
   .rw-col:nth-child(2n) { margin-top: 12vh; }
