@@ -12,9 +12,23 @@ const split = (t: string) => {
     <!-- Fondo dinámico: luz que se mueve, anillo de texto que gira y marcas de visor -->
     <div class="pa-bg" aria-hidden="true">
       <div class="pa-light" data-pa-light></div>
-      <svg class="pa-ring" data-pa-ring viewBox="0 0 600 600">
-        <defs><path id="pa-circle" d="M300,300 m-260,0 a260,260 0 1,1 520,0 a260,260 0 1,1 -520,0" /></defs>
-        <text><textPath href="#pa-circle" textLength="1630">IDEA · GUION · GRABACIÓN · EDICIÓN · PUBLICACIÓN · CONTENIDO VERTICAL ·</textPath></text>
+      <svg class="pa-ring" viewBox="0 0 600 600">
+        <defs><clipPath id="pa-lens-clip"><circle cx="300" cy="300" r="236" /></clipPath></defs>
+        <!-- anillo de enfoque con marcas; gira con el scroll -->
+        <g class="pa-scale" data-pa-ring>
+          <circle cx="300" cy="300" r="288" />
+          {Array.from({ length: 90 }, (_, k) => {
+            const a = (k / 90) * Math.PI * 2;
+            const r1 = k % 6 === 0 ? 256 : 270;
+            return <line x1={300 + Math.cos(a) * r1} y1={300 + Math.sin(a) * r1} x2={300 + Math.cos(a) * 282} y2={300 + Math.sin(a) * 282} />;
+          })}
+        </g>
+        <circle cx="300" cy="300" r="246" />
+        <circle cx="300" cy="300" r="236" />
+        <!-- láminas del diafragma (las dibuja el script) -->
+        <g clip-path="url(#pa-lens-clip)" data-pa-iris>
+          {Array.from({ length: 6 }, () => <line />)}
+        </g>
       </svg>
       <div class="pa-marks" data-pa-marks>
         {[[8, 14], [46, 9], [88, 22], [16, 82], [62, 88], [92, 70], [34, 46], [74, 42]].map(([x, y], i) => (
@@ -74,7 +88,8 @@ const split = (t: string) => {
     overflow: visible;
     will-change: transform;
   }
-  .pa-ring text { font-family: var(--display); font-size: 34px; letter-spacing: 0.06em; fill: none; stroke: rgba(245, 243, 238, 0.12); stroke-width: 0.8; }
+  .pa-ring circle, .pa-ring line { fill: none; stroke: rgba(245, 243, 238, 0.14); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .pa-scale { transform-origin: 300px 300px; transform-box: view-box; }
   .pa-marks { position: absolute; inset: -4%; will-change: transform; }
   .pa-mark { position: absolute; width: 22px; height: 22px; opacity: 0.35; animation: markPulse 3.2s ease-in-out infinite; animation-delay: calc(var(--d) * -2s); }
   .pa-mark::before, .pa-mark::after { content: ''; position: absolute; background: var(--fg); }
@@ -110,7 +125,7 @@ const split = (t: string) => {
     :global(.js) .pa-pin { padding: 84px var(--gutter) 4svh; grid-template-rows: auto auto; align-content: center; gap: 4svh; }
     :global(.js) .pa-copy { height: 13rem; }
     .pa-ring { right: auto; left: 50%; width: 120vw; margin-left: -60vw; margin-top: -60vw; }
-    .pa-ring text { stroke: rgba(245, 243, 238, 0.09); }
+    .pa-ring circle, .pa-ring line { stroke: rgba(245, 243, 238, 0.1); }
     :global(.js) .pa-t { top: 0; transform: none; }
   }
 </style>

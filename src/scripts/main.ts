@@ -274,6 +274,20 @@ function setupProcess() {
   // marcas de visor con parallax del mouse
   const light = $('[data-pa-light]');
   const ring = $('[data-pa-ring]');
+  // Diafragma: 6 láminas tangentes a una apertura de radio r que cambia por paso
+  const blades = $$<SVGLineElement>('[data-pa-iris] line');
+  const iris = { r: 160, spin: 0 };
+  const apertures = [170, 110, 55, 95, 200];
+  const drawIris = () => {
+    blades.forEach((l, k) => {
+      const t = iris.spin + (k * Math.PI) / 3;
+      const px = 300 + Math.cos(t) * iris.r, py = 300 + Math.sin(t) * iris.r;
+      const dx = -Math.sin(t) * 400, dy = Math.cos(t) * 400;
+      l.setAttribute('x1', String(px - dx)); l.setAttribute('y1', String(py - dy));
+      l.setAttribute('x2', String(px + dx)); l.setAttribute('y2', String(py + dy));
+    });
+  };
+  drawIris();
   const marks = $('[data-pa-marks]');
   const lightSpots = [[-28, -20], [18, -26], [-10, 18], [26, 14], [0, -4]];
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -292,6 +306,7 @@ function setupProcess() {
     const prev = current;
     current = i;
     const [lx, ly] = lightSpots[i % lightSpots.length];
+    gsap.to(iris, { r: apertures[i % apertures.length], spin: i * 0.5, duration: 1.4, ease: 'expo.inOut', overwrite: true, onUpdate: drawIris });
     gsap.to(light, { xPercent: lx, yPercent: ly, scale: 0.9 + (i % 2) * 0.25, duration: 1.6, ease: 'expo.inOut', overwrite: true });
     words.forEach((w, j) => {
       w.classList.toggle('is-on', j === i);
@@ -318,7 +333,7 @@ function setupProcess() {
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: (s) => {
-      gsap.set(ring, { rotation: s.progress * 200 });
+      gsap.set(ring, { rotation: s.progress * 200, svgOrigin: '300 300' });
       const i = Math.min(n - 1, Math.floor(s.progress * n));
       if (i !== current) go(i);
     },
