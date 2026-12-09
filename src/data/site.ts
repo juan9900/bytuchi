@@ -21,9 +21,9 @@ export const manifesto =
   'No grabo videos. Grabo los tres segundos que deciden si te quedas, si te antojas, si vuelves.';
 
 export const process = [
-  { n: '01', title: 'Idea', text: 'Conozco tu marca, tu público y lo que te hace distinto. Ahí nace el ángulo.' },
-  { n: '02', title: 'Guion', text: 'Hook en los primeros 3 segundos, ritmo y cierre. Nada queda al azar.' },
-  { n: '03', title: 'Grabación', text: 'Voy a tu local, cocina o tienda. Luz, texturas y detalles que dan ganas.' },
-  { n: '04', title: 'Edición', text: 'Cortes al ritmo, subtítulos, sonido en tendencia y color que se siente.' },
-  { n: '05', title: 'Publicación', text: 'Listo para Reels, TikTok y Shorts. Formato nativo, vertical, sin bordes.' },
+  { video: '/videos/productos-1.mp4', poster: '/posters/productos-1.jpg', title: 'Idea', text: 'Conozco tu marca, tu público y lo que te hace distinto. Ahí nace el ángulo.' },
+  { video: '/videos/salud-1.mp4', poster: '/posters/salud-1.jpg', title: 'Guion', text: 'Hook en los primeros 3 segundos, ritmo y cierre. Nada queda al azar.' },
+  { video: '/videos/comida-1.mp4', poster: '/posters/comida-1.jpg', title: 'Grabación', text: 'Voy a tu local, cocina o tienda. Luz, texturas y detalles que dan ganas.' },
+  { video: '/videos/peluqueria-1.mp4', poster: '/posters/peluqueria-1.jpg', title: 'Edición', text: 'Cortes al ritmo, subtítulos, sonido en tendencia y color que se siente.' },
+  { video: '/videos/tiendas-1.mp4', poster: '/posters/tiendas-1.jpg', title: 'Publicación', text: 'Listo para Reels, TikTok y Shorts. Formato nativo, vertical, sin bordes.' },
 ];

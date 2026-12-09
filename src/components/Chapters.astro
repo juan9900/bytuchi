@@ -1,7 +1,6 @@
 ---
 import { categories, byCategory } from '../data/videos';
 import Reel from './Reel.astro';
-import { site } from '../data/site';
 ---
 <section class="ch" id="trabajo" data-section="Trabajo" data-chapters>
   <div class="ch-head">
@@ -17,13 +16,7 @@ import { site } from '../data/site';
           <article class="ch-panel" data-ch-panel>
             <div class="ch-copy">
               <h3 class="ch-name display" data-ch-name>{c.name}</h3>
-              <p class="ch-subs" data-subs aria-label={c.blurb}>
-                {c.blurb.split(' ').map((w) => <Fragment><span class="sw" aria-hidden="true">{w}</span>{' '}</Fragment>)}
-              </p>
-              <p class="ch-sound mono" aria-hidden="true">
-                <span class="eq">{Array.from({ length: 5 }, (_, k) => <i style={`--k:${k}`}></i>)}</span>
-                Sonido original · {site.handle}
-              </p>
+              <p class="ch-blurb" data-lines>{c.blurb}</p>
               <ul class="ch-tags mono">{c.tags.map((t) => <li>{t}</li>)}</ul>
             </div>
             <div class="ch-fan" data-ch-fan>
@@ -42,33 +35,7 @@ import { site } from '../data/site';
   .ch-pin { position: relative; overflow: hidden; }
   .ch-copy { position: relative; z-index: 2; }
   .ch-name { font-size: clamp(4rem, 15vw, 13rem); margin-bottom: 0.25em; }
-  /* Texto del rubro como subtítulos de reel */
-  .ch-subs {
-    max-width: 24ch;
-    font-size: clamp(1.35rem, 2vw, 2.1rem);
-    font-weight: 600;
-    line-height: 1.55;
-    letter-spacing: -0.01em;
-  }
-  .sw {
-    display: inline;
-    padding: 0.05em 0.14em;
-    margin: 0 -0.1em;
-    border-radius: 0.25em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    transition: color 0.25s, background-color 0.25s;
-  }
-  :global(.js) .ch-subs.is-ready .sw { color: rgba(245, 243, 238, 0.28); }
-  :global(.js) .ch-subs.is-ready .sw.is-past { color: var(--fg); }
-  :global(.js) .ch-subs.is-ready .sw.is-now { color: #000; background: var(--fg); }
-
-  .ch-sound { display: flex; align-items: center; gap: 0.7rem; margin-top: 1.4rem; color: var(--mute); }
-  .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
-  .eq i { width: 3px; height: 100%; background: var(--fg); transform-origin: bottom; transform: scaleY(0.3); }
-  :global(.is-live) .eq i { animation: eq 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -0.17s); }
-  @keyframes eq { 0% { transform: scaleY(0.2); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0.45); } }
-  @media (prefers-reduced-motion: reduce) { .eq i { animation: none !important; } }
+  .ch-blurb { max-width: 28ch; font-size: clamp(1.3rem, 1.9vw, 1.95rem); line-height: 1.4; letter-spacing: -0.01em; }
   .ch-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
   .ch-tags li { border: 1px solid var(--line); border-radius: 99px; padding: .5em .95em; }
   .ch-progress { display: none; }

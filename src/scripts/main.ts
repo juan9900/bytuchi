@@ -1,12 +1,13 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
+import { SplitText } from 'gsap/SplitText';
 import { initSmooth, scrollVelocity, lenis } from './smooth';
 import { initVideos } from './videoManager';
 import { initCursor, initMagnetic } from './cursor';
 import { initLightbox } from './lightbox';
 
-gsap.registerPlugin(ScrollTrigger, CustomEase);
+gsap.registerPlugin(ScrollTrigger, CustomEase, SplitText);
 CustomEase.create('head', '0.75, 0, 0, 0.35');
 CustomEase.create('soft', '0.2, 0, 0.1, 1');
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -45,8 +46,9 @@ setupHero();
 setupManifesto();
 setupFormat();
 setupChapters();
-setupSubs();
-setupProcess();
+setupProcessA();
+setupProcessB();
+setupProcessC();
 setupWall();
 setupContact();
 setupReveals();
@@ -240,6 +242,7 @@ function setupChapters() {
       fanTl.fromTo(cards,
         { xPercent: 0, rotation: 0, scale: 0.86, y: 40 },
         { xPercent: (j) => (j - 1) * 36, rotation: (j) => (j - 1) * 5, scale: (j) => (j === 1 ? 1 : 0.9), y: (j) => (j === 1 ? 0 : 30), ease: 'none' });
+      revealLines($('[data-lines]', p), { trigger: p, containerAnimation: move, start: 'left 55%' });
       gsap.fromTo($('[data-ch-name]', p), { xPercent: i === 0 ? 0 : 25 }, {
         xPercent: -8, ease: 'none',
         scrollTrigger: { trigger: p, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
@@ -250,83 +253,83 @@ function setupChapters() {
   mm.add('(max-width: 899px)', () => {
     $$('[data-ch-panel]').forEach((p) => {
       gsap.from($$('.ch-card', p), { x: 80, opacity: 0, stagger: 0.08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 70%' } });
+      revealLines($('[data-lines]', p), { trigger: p, start: 'top 70%' });
     });
   });
 }
 
-// ── Proceso: timeline de editor + monitor vertical con una capa por paso
-function setupProcess() {
-  const steps = $$('[data-pr-step]');
-  const layers = $$('[data-pm]');
-  const clips = $$('[data-pr-clip]');
-  const head = $('[data-pr-head]');
-  const typeEl = $('[data-pm-type]');
-  const likes = $('[data-pm-likes]');
-  const recTc = $('[data-pm-tc]');
+// ── Proceso (3 versiones para elegir) ───────────────────────────────────
+// Activa un paso: marca .is-on y reproduce solo el video activo
+function activate(groups: HTMLElement[][], videos: HTMLVideoElement[], i: number) {
+  groups.forEach((g) => g.forEach((el, j) => el.classList.toggle('is-on', j === i)));
+  videos.forEach((v, j) => {
+    v.classList.toggle('is-on', j === i);
+    if (j === i) v.play().catch(() => {});
+    else v.pause();
+  });
+}
+
+function pinSteps(trigger: string, onStep: (i: number) => void, onProgress?: (p: number) => void, steps = 5) {
   let current = -1;
-  let layerTl: gsap.core.Timeline | null = null;
-  gsap.set(steps, { autoAlpha: 0 });
-
-  // Animación interna de cada capa del monitor
-  const enter: Array<(tl: gsap.core.Timeline) => void> = [
-    (tl) => {
-      const words = $$('.pm-word', layers[0]);
-      tl.fromTo(words, { opacity: 0, x: -20 }, { opacity: 1, x: 0, stagger: 0.12, duration: 0.5, ease: 'expo.out' })
-        .fromTo($$('.pm-word:not(.keep) i', layers[0]), { scaleX: 0 }, { scaleX: 1, stagger: 0.18, duration: 0.35, ease: 'power2.inOut' }, '+=0.2');
-    },
-    (tl) => {
-      const text = typeEl.dataset.text ?? '';
-      const o = { n: 0 };
-      tl.fromTo(o, { n: 0 }, { n: text.length, duration: text.length * 0.045, ease: 'none', onUpdate: () => (typeEl.textContent = text.slice(0, Math.round(o.n))) });
-    },
-    (tl) => {
-      const o = { s: 0 };
-      tl.fromTo(o, { s: 0 }, {
-        s: 59, duration: 59, ease: 'none',
-        onUpdate: () => {
-          const sec = Math.floor(o.s);
-          const f = Math.floor((o.s % 1) * 30);
-          recTc.textContent = `00:${String(sec).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
-        },
-      });
-    },
-    () => {},
-    (tl) => {
-      const o = { v: 0 };
-      tl.fromTo(o, { v: 0 }, {
-        v: 24800, duration: 2.4, ease: 'expo.out',
-        onUpdate: () => (likes.textContent = o.v >= 1000 ? `${(o.v / 1000).toFixed(1).replace('.', ',')}k` : String(Math.round(o.v))),
-      });
-    },
-  ];
-
-  const go = (i: number) => {
-    if (i === current) return;
-    const prev = steps[current];
-    current = i;
-    if (prev) gsap.to(prev, { autoAlpha: 0, y: -30, duration: 0.4, ease: 'head', overwrite: true });
-    const el = steps[i];
-    gsap.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'soft', overwrite: true });
-    gsap.fromTo($$('.pr-title, .pr-text', el), { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'expo.out' });
-    clips.forEach((c, j) => c.classList.toggle('is-on', j <= i));
-    layers.forEach((l, j) => l.classList.toggle('is-on', j === i));
-    layerTl?.kill();
-    layerTl = gsap.timeline();
-    enter[i]?.(layerTl);
-  };
-  go(0);
   ScrollTrigger.create({
-    trigger: '[data-process]',
+    trigger,
     start: 'top top',
-    end: () => (isMobile() ? '+=300%' : '+=420%'),
+    end: () => (isMobile() ? '+=300%' : '+=400%'),
     pin: true,
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: (s) => {
-      gsap.set(head, { x: s.progress * (head.parentElement!.clientWidth - 2) });
-      go(Math.min(steps.length - 1, Math.floor(s.progress * steps.length)));
+      onProgress?.(s.progress);
+      const i = Math.min(steps - 1, Math.floor(s.progress * steps));
+      if (i !== current) { current = i; onStep(i); }
     },
+    onToggle: (s) => { if (!s.isActive) $$<HTMLVideoElement>(`${trigger} video`).forEach((v) => v.pause()); else if (current >= 0) onStep(current); },
   });
+  onStep(0);
+}
+
+// A · Lista gigante + reel
+function setupProcessA() {
+  const words = $$('[data-pa-w]');
+  const texts = $$('[data-pa-t]');
+  const videos = $$<HTMLVideoElement>('[data-pa-v]');
+  pinSteps('[data-pa]', (i) => activate([words, texts], videos, i));
+}
+
+// B · Teléfono al centro, la palabra cruza por detrás
+function setupProcessB() {
+  const words = $$('[data-pb-w]');
+  const texts = $$('[data-pb-t]');
+  const videos = $$<HTMLVideoElement>('[data-pb-v]');
+  const n = words.length;
+  pinSteps('[data-pb]', (i) => activate([texts], videos, i), (p) => {
+    words.forEach((w, j) => {
+      // cada palabra cruza de derecha a izquierda durante su tramo
+      const t = gsap.utils.clamp(-0.2, 1.2, p * n - j);
+      const x = gsap.utils.interpolate(innerWidth, -w.offsetWidth, t);
+      gsap.set(w, { x, yPercent: -50, opacity: t > -0.1 && t < 1.1 ? 1 : 0 });
+    });
+  });
+}
+
+// C · Cinco reels en fila: el activo se abre
+function setupProcessC() {
+  const row = $('[data-pc] .pc-row');
+  const cards = $$('[data-pc-card]');
+  const videos = cards.map((c) => $<HTMLVideoElement>('video', c));
+  let active = 0;
+  const layout = (i: number, instant = false) => {
+    active = i;
+    const R = row.clientWidth;
+    const h = row.clientHeight;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 10;
+    const W = Math.min((h * 9) / 16, R * 0.62);
+    const rest = (R - W - gap * (cards.length - 1)) / (cards.length - 1);
+    cards.forEach((c, j) => gsap.to(c, { flexBasis: j === i ? W : rest, flexGrow: 0, duration: instant ? 0 : 0.9, ease: 'expo.inOut' }));
+  };
+  pinSteps('[data-pc]', (i) => { activate([cards], videos, i); layout(i); });
+  addEventListener('resize', () => layout(active, true));
+  layout(0, true);
 }
 
 // ── Muro de reels con parallax por columna ──────────────────────────────
@@ -377,25 +380,14 @@ function setupReveals() {
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-// ── Subtítulos tipo reel en cada rubro (karaoke palabra por palabra) ───
-function setupSubs() {
-  $$('[data-subs]').forEach((box) => {
-    const words = $$('.sw', box);
-    const panel = box.closest('[data-ch-panel]')!;
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.4, paused: true });
-    tl.call(() => words.forEach((w) => w.classList.remove('is-past', 'is-now')));
-    words.forEach((w, k) => {
-      tl.call(() => {
-        words[k - 1]?.classList.replace('is-now', 'is-past');
-        w.classList.add('is-now');
-      }, [], 0.1 + k * 0.28);
-    });
-    tl.call(() => words.at(-1)?.classList.replace('is-now', 'is-past'), [], 0.1 + words.length * 0.28);
-    box.classList.add('is-ready');
-    const io = new IntersectionObserver(([e]) => {
-      panel.classList.toggle('is-live', e.isIntersecting);
-      e.isIntersecting ? tl.play() : tl.pause();
-    }, { threshold: 0.4 });
-    io.observe(box);
+// ── Texto que aparece línea por línea (máscara) ─────────────────────────
+function revealLines(el: HTMLElement, st: ScrollTrigger.Vars) {
+  if (!el) return;
+  SplitText.create(el, {
+    type: 'lines',
+    mask: 'lines',
+    autoSplit: true,
+    onSplit: (self) =>
+      gsap.from(self.lines, { yPercent: 105, duration: 1.1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { ...st, once: true } }),
   });
 }
