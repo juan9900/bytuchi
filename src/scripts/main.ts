@@ -145,7 +145,6 @@ function setupHero() {
   tl.to(chars, { xPercent: (i) => (i - mid) * 160, yPercent: (i) => Math.abs(i - mid) * -12, opacity: 0, ease: 'power1.in', duration: 1 }, 0)
     .to('[data-hero-title]', { scale: 1.25, ease: 'none', duration: 1 }, 0)
     .to('[data-hero-sub]', { opacity: 0, y: -30, duration: 0.3 }, 0)
-    .to('[data-hero-bar] span', { scaleX: 1, ease: 'none', duration: 1 }, 0)
     .to('.vf', { opacity: 0, duration: 0.2 }, 0.8);
   gsap.ticker.add(() => hero?.setVelocity(scrollVelocity()));
 }
