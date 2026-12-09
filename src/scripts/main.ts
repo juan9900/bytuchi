@@ -255,40 +255,47 @@ function setupChapters() {
   });
 }
 
-// ── Proceso: un paso a la vez (lista en escritorio, reel tipo historia en móvil)
+// ── Proceso: la palabra activa se enciende y su texto entra palabra por palabra
 function setupProcess() {
   const words = $$('[data-pa-w]');
   const texts = $$('[data-pa-t]');
-  const mwords = $$('[data-pa-m]');
-  const bars = $$('[data-pa-bar]');
-  const videos = $$<HTMLVideoElement>('[data-pa-v]');
   const n = words.length;
+  // Cada texto se divide en palabras con máscara
+  const splits = texts.map((t) => SplitText.create(t, { type: 'words', mask: 'words' }));
+  splits.forEach((s) => gsap.set(s.words, { yPercent: 110, rotate: 4 }));
   let current = -1;
 
   const go = (i: number) => {
+    const prev = current;
     current = i;
-    [words, texts, mwords].forEach((g) => g.forEach((el, j) => el.classList.toggle('is-on', j === i)));
-    videos.forEach((v, j) => {
-      v.classList.toggle('is-on', j === i);
-      if (j === i) v.play().catch(() => {});
-      else v.pause();
+    words.forEach((w, j) => {
+      w.classList.toggle('is-on', j === i);
+      gsap.to(w, { x: j === i ? '0.12em' : 0, duration: 0.7, ease: 'expo.out' });
     });
+    if (prev > -1) {
+      const out = splits[prev].words;
+      gsap.to(out, {
+        yPercent: -110, rotate: -3, duration: 0.45, ease: 'power3.in', stagger: 0.006, overwrite: true,
+        onComplete: () => { if (current !== prev) gsap.set(texts[prev], { visibility: 'hidden' }); },
+      });
+    }
+    gsap.set(texts[i], { visibility: 'visible' });
+    gsap.fromTo(splits[i].words,
+      { yPercent: 110, rotate: 4 },
+      { yPercent: 0, rotate: 0, duration: 0.9, ease: 'expo.out', stagger: 0.018, delay: prev > -1 ? 0.25 : 0, overwrite: true });
   };
 
   ScrollTrigger.create({
     trigger: '[data-pa]',
     start: 'top top',
-    end: () => (isMobile() ? '+=320%' : '+=400%'),
+    end: () => (isMobile() ? '+=300%' : '+=400%'),
     pin: true,
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: (s) => {
-      // barras de historia: se llenan según el avance dentro de cada paso
-      bars.forEach((b, j) => gsap.set(b, { scaleX: gsap.utils.clamp(0, 1, s.progress * n - j) }));
       const i = Math.min(n - 1, Math.floor(s.progress * n));
       if (i !== current) go(i);
     },
-    onToggle: (s) => { if (!s.isActive) videos.forEach((v) => v.pause()); else if (current >= 0) go(current); },
   });
   go(0);
 }
