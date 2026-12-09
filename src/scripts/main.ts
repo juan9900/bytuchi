@@ -37,10 +37,7 @@ const heroReady: Promise<void> = lite
       hero = createHeroScene($<HTMLCanvasElement>('[data-hero-canvas]'));
     }).catch(() => {});
 
-runPreloader().then(() => {
-  document.body.classList.remove('is-loading');
-  intro();
-});
+runPreloader().then(() => document.body.classList.remove('is-loading'));
 
 setupHero();
 setupManifesto();
@@ -55,68 +52,33 @@ setupNav(); // al final: así sus triggers consideran el espacio de los pins
 // ── Preloader ───────────────────────────────────────────────────────────
 async function runPreloader() {
   const pl = $('[data-preloader]');
-  const win = $('[data-pl-window]');
-  const cuts = $$<HTMLImageElement>('[data-pl-cut]');
-  const word = $('[data-pl-word]');
-  const count = $('[data-pl-count]');
-  const flash = $('[data-pl-flash]');
+  const fill = $('[data-pl-fill]');
   lenis?.stop();
-
-  // Ventana 9:16 centrada (en px) para el clip-path
-  const frame = () => {
-    const h = Math.min(innerHeight * (isMobile() ? 0.46 : 0.5), 520);
-    const w = (h * 9) / 16;
-    const y = (innerHeight - h) / 2, x = (innerWidth - w) / 2;
-    return `inset(${y}px ${x}px ${y}px ${x}px round 18px)`;
-  };
-
   const loaded = Promise.all([
     document.fonts.ready,
     new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }))),
     heroReady,
   ]);
-
-  // Montaje: cortes que se aceleran con el progreso
+  // espera la tipografía antes de mostrar la palabra (evita ver la fuente de respaldo)
+  const word = $('.pl-word', pl);
+  await Promise.race([document.fonts.load('1em Anton'), new Promise((r) => setTimeout(r, 1500))]);
+  gsap.to(word, { opacity: 1, duration: 0.6, ease: 'power2.out' });
   const obj = { v: 0 };
-  let k = 0, last = 0, running = true;
-  const cut = () => {
-    cuts.forEach((c) => c.classList.remove('is-on'));
-    const c = cuts[k++ % cuts.length];
-    c.classList.add('is-on');
-    gsap.fromTo(c, { scale: 1.12 }, { scale: 1, duration: 0.5, ease: 'expo.out' });
-    word.textContent = c.dataset.cat ?? '';
-  };
-  const tick = (t: number) => {
-    if (!running) return;
-    const interval = gsap.utils.interpolate(260, 70, obj.v / 100);
-    if (t * 1000 - last > interval) { last = t * 1000; cut(); }
-  };
-  gsap.ticker.add(tick);
-  const paint = () => (count.textContent = String(Math.round(obj.v)));
-
-  // Apertura: la ventana aparece desde el centro
-  await new Promise<void>((res) =>
-    gsap.fromTo(win, { clipPath: 'inset(50% 50% 50% 50% round 18px)' }, { clipPath: frame(), duration: 1, ease: 'expo.out', onComplete: res }),
-  );
-  await new Promise<void>((res) => gsap.to(obj, { v: 84, duration: 1.8, ease: 'power1.inOut', onUpdate: paint, onComplete: res }));
+  const paint = () => (fill.style.clipPath = `inset(${100 - obj.v}% 0 0 0)`);
+  // se rellena hasta ~85% sola y termina cuando todo cargó
+  await new Promise<void>((res) => gsap.to(obj, { v: 85, duration: 1.6, ease: 'power2.inOut', onUpdate: paint, onComplete: res }));
   await Promise.race([loaded, new Promise((r) => setTimeout(r, 4000))]);
-  await new Promise<void>((res) => gsap.to(obj, { v: 100, duration: 0.6, ease: 'power2.out', onUpdate: paint, onComplete: res }));
-
-  // Corte final: destello, se detiene el montaje y la ventana se abre a pantalla completa
-  running = false;
-  gsap.ticker.remove(tick);
-  const tl = gsap.timeline({ onComplete: () => { pl.remove(); lenis?.start(); } });
-  tl.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.5, ease: 'power2.out' })
-    .to([word, count], { yPercent: -30, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: 0.05 }, 0)
-    .to(win, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1.2, ease: 'expo.inOut' }, 0.15)
-    .to(cuts, { scale: 1.08, duration: 1.2, ease: 'expo.inOut' }, 0.15)
-    .to(pl, { opacity: 0, duration: 0.7, ease: 'power2.inOut' }, 1.1);
-  await new Promise((r) => setTimeout(r, 1250));
+  await new Promise<void>((res) => gsap.to(obj, { v: 100, duration: 0.5, ease: 'power2.out', onUpdate: paint, onComplete: res }));
+  // traspaso: el título del hero ya está en el mismo lugar, debajo
+  gsap.set('.hc-i', { y: 0, yPercent: 0 });
+  intro();
+  await new Promise<void>((res) =>
+    gsap.to(pl, { opacity: 0, duration: 0.8, delay: 0.15, ease: 'power2.inOut', onComplete: () => { pl.remove(); lenis?.start(); res(); } }),
+  );
 }
 
 function intro() {
   hero?.intro();
-  gsap.fromTo('.hc-i', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: { each: 0.06, from: 'center' } });
   gsap.from('[data-hero-sub]', { opacity: 0, y: 20, duration: 1, delay: 0.5, stagger: 0.1, ease: 'soft' });
   gsap.from('.vf > *', { opacity: 0, duration: 1.2, delay: 0.3, stagger: 0.04 });
   gsap.from('[data-nav] > *', { opacity: 0, y: -12, duration: 1, delay: 0.4, stagger: 0.08, ease: 'soft', clearProps: 'transform' });
