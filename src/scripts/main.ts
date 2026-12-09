@@ -55,32 +55,63 @@ setupNav(); // al final: así sus triggers consideran el espacio de los pins
 // ── Preloader ───────────────────────────────────────────────────────────
 async function runPreloader() {
   const pl = $('[data-preloader]');
+  const win = $('[data-pl-window]');
+  const cuts = $$<HTMLImageElement>('[data-pl-cut]');
+  const word = $('[data-pl-word]');
   const count = $('[data-pl-count]');
-  const rect = $('rect', pl);
+  const flash = $('[data-pl-flash]');
   lenis?.stop();
+
+  // Ventana 9:16 centrada (en px) para el clip-path
+  const frame = () => {
+    const h = Math.min(innerHeight * (isMobile() ? 0.46 : 0.5), 520);
+    const w = (h * 9) / 16;
+    const y = (innerHeight - h) / 2, x = (innerWidth - w) / 2;
+    return `inset(${y}px ${x}px ${y}px ${x}px round 18px)`;
+  };
+
   const loaded = Promise.all([
     document.fonts.ready,
     new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }))),
     heroReady,
   ]);
+
+  // Montaje: cortes que se aceleran con el progreso
   const obj = { v: 0 };
-  // avanza hasta 86 solo; termina cuando todo cargó
+  let k = 0, last = 0, running = true;
+  const cut = () => {
+    cuts.forEach((c) => c.classList.remove('is-on'));
+    const c = cuts[k++ % cuts.length];
+    c.classList.add('is-on');
+    gsap.fromTo(c, { scale: 1.12 }, { scale: 1, duration: 0.5, ease: 'expo.out' });
+    word.textContent = c.dataset.cat ?? '';
+  };
+  const tick = (t: number) => {
+    if (!running) return;
+    const interval = gsap.utils.interpolate(260, 70, obj.v / 100);
+    if (t * 1000 - last > interval) { last = t * 1000; cut(); }
+  };
+  gsap.ticker.add(tick);
+  const paint = () => (count.textContent = String(Math.round(obj.v)));
+
+  // Apertura: la ventana aparece desde el centro
   await new Promise<void>((res) =>
-    gsap.to(obj, { v: 86, duration: 1.6, ease: 'power2.inOut', onUpdate: () => paint(), onComplete: res }),
+    gsap.fromTo(win, { clipPath: 'inset(50% 50% 50% 50% round 18px)' }, { clipPath: frame(), duration: 1, ease: 'expo.out', onComplete: res }),
   );
+  await new Promise<void>((res) => gsap.to(obj, { v: 84, duration: 1.8, ease: 'power1.inOut', onUpdate: paint, onComplete: res }));
   await Promise.race([loaded, new Promise((r) => setTimeout(r, 4000))]);
-  await new Promise<void>((res) =>
-    gsap.to(obj, { v: 100, duration: 0.5, ease: 'power2.out', onUpdate: () => paint(), onComplete: res }),
-  );
-  function paint() {
-    count.textContent = String(Math.round(obj.v)).padStart(2, '0');
-    rect.style.strokeDashoffset = String(1 - obj.v / 100);
-  }
+  await new Promise<void>((res) => gsap.to(obj, { v: 100, duration: 0.6, ease: 'power2.out', onUpdate: paint, onComplete: res }));
+
+  // Corte final: destello, se detiene el montaje y la ventana se abre a pantalla completa
+  running = false;
+  gsap.ticker.remove(tick);
   const tl = gsap.timeline({ onComplete: () => { pl.remove(); lenis?.start(); } });
-  tl.to('.pl-inner', { opacity: 0, scale: 0.96, duration: 0.5, ease: 'soft' })
-    .to('.pl-top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=0.15')
-    .to('.pl-bottom', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<');
-  await new Promise((r) => setTimeout(r, 650));
+  tl.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.5, ease: 'power2.out' })
+    .to([word, count], { yPercent: -30, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: 0.05 }, 0)
+    .to(win, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1.2, ease: 'expo.inOut' }, 0.15)
+    .to(cuts, { scale: 1.08, duration: 1.2, ease: 'expo.inOut' }, 0.15)
+    .to(pl, { opacity: 0, duration: 0.7, ease: 'power2.inOut' }, 1.1);
+  await new Promise((r) => setTimeout(r, 1250));
 }
 
 function intro() {
