@@ -274,17 +274,36 @@ function setupProcess() {
   // marcas de visor con parallax del mouse
   const light = $('[data-pa-light]');
   const ring = $('[data-pa-ring]');
-  // Diafragma: 6 láminas tangentes a una apertura de radio r que cambia por paso
-  const blades = $$<SVGLineElement>('[data-pa-iris] line');
+  // Diafragma real: N láminas en aspa. La apertura es un polígono regular de
+  // radio r; cada lámina va de un lado del polígono hasta el borde del lente.
+  const blades = $$<SVGPathElement>('[data-pa-iris] path');
+  const N = blades.length, C = 300, RIM = 236;
   const iris = { r: 160, spin: 0 };
-  const apertures = [170, 110, 55, 95, 200];
+  const apertures = [150, 100, 48, 85, 190];
   const drawIris = () => {
-    blades.forEach((l, k) => {
-      const t = iris.spin + (k * Math.PI) / 3;
-      const px = 300 + Math.cos(t) * iris.r, py = 300 + Math.sin(t) * iris.r;
-      const dx = -Math.sin(t) * 400, dy = Math.cos(t) * 400;
-      l.setAttribute('x1', String(px - dx)); l.setAttribute('y1', String(py - dy));
-      l.setAttribute('x2', String(px + dx)); l.setAttribute('y2', String(py + dy));
+    const V = Array.from({ length: N }, (_, k) => {
+      const a = iris.spin + (k / N) * Math.PI * 2;
+      return [Math.cos(a) * iris.r, Math.sin(a) * iris.r];
+    });
+    // rayo desde V[k] en la dirección del lado (V[k+1] -> V[k]) hasta el borde
+    const rim = V.map((p, k) => {
+      const q = V[(k + 1) % N];
+      let dx = p[0] - q[0], dy = p[1] - q[1];
+      const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+      const b = p[0] * dx + p[1] * dy;
+      const t = -b + Math.sqrt(b * b - (p[0] * p[0] + p[1] * p[1]) + RIM * RIM);
+      return [p[0] + dx * t, p[1] + dy * t];
+    });
+    blades.forEach((el, k) => {
+      const k1 = (k + 1) % N;
+      const [ax, ay] = rim[k], [bx, by] = rim[k1];
+      let d = Math.atan2(by, bx) - Math.atan2(ay, ax);
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      const sweep = d > 0 ? 1 : 0;
+      el.setAttribute('d',
+        `M${C + V[k1][0]},${C + V[k1][1]} L${C + V[k][0]},${C + V[k][1]} L${C + ax},${C + ay} ` +
+        `A${RIM},${RIM} 0 0 ${sweep} ${C + bx},${C + by} Z`);
     });
   };
   drawIris();
@@ -306,7 +325,7 @@ function setupProcess() {
     const prev = current;
     current = i;
     const [lx, ly] = lightSpots[i % lightSpots.length];
-    gsap.to(iris, { r: apertures[i % apertures.length], spin: i * 0.5, duration: 1.4, ease: 'expo.inOut', overwrite: true, onUpdate: drawIris });
+    gsap.to(iris, { r: apertures[i % apertures.length], spin: i * 0.35, duration: 1.4, ease: 'expo.inOut', overwrite: true, onUpdate: drawIris });
     gsap.to(light, { xPercent: lx, yPercent: ly, scale: 0.9 + (i % 2) * 0.25, duration: 1.6, ease: 'expo.inOut', overwrite: true });
     words.forEach((w, j) => {
       w.classList.toggle('is-on', j === i);

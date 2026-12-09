@@ -27,7 +27,7 @@ const split = (t: string) => {
         <circle cx="300" cy="300" r="236" />
         <!-- láminas del diafragma (las dibuja el script) -->
         <g clip-path="url(#pa-lens-clip)" data-pa-iris>
-          {Array.from({ length: 6 }, () => <line />)}
+          {Array.from({ length: 7 }, (_, k) => <path class:list={['pa-blade', { alt: k % 2 }]} />)}
         </g>
       </svg>
       <div class="pa-marks" data-pa-marks>
@@ -90,6 +90,8 @@ const split = (t: string) => {
   }
   .pa-ring circle, .pa-ring line { fill: none; stroke: rgba(245, 243, 238, 0.14); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .pa-scale { transform-origin: 300px 300px; transform-box: view-box; }
+  .pa-ring .pa-blade { fill: rgba(245, 243, 238, 0.035); stroke: rgba(245, 243, 238, 0.18); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .pa-ring .pa-blade.alt { fill: rgba(245, 243, 238, 0.055); }
   .pa-marks { position: absolute; inset: -4%; will-change: transform; }
   .pa-mark { position: absolute; width: 22px; height: 22px; opacity: 0.35; animation: markPulse 3.2s ease-in-out infinite; animation-delay: calc(var(--d) * -2s); }
   .pa-mark::before, .pa-mark::after { content: ''; position: absolute; background: var(--fg); }
