@@ -53,6 +53,8 @@ import { waLink } from '../data/site';
   }
   :global(.nav.is-solid) .nav-logo { transform: scale(0.5); }
   .nav-logo span { -webkit-text-stroke: 1px var(--fg); color: transparent; }
+  .nav-logo span { transition: color 0.5s var(--ease); }
+  :global(.nav.is-solid) .nav-logo span { color: var(--fg); }
 
   .nav-tc {
     display: flex;

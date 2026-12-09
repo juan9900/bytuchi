@@ -9,6 +9,20 @@ const split = (t: string) => {
 ---
 <section class="pa" id="proceso" data-section="Proceso" data-pa>
   <div class="pa-pin">
+    <!-- Fondo dinámico: luz que se mueve, anillo de texto que gira y marcas de visor -->
+    <div class="pa-bg" aria-hidden="true">
+      <div class="pa-light" data-pa-light></div>
+      <svg class="pa-ring" data-pa-ring viewBox="0 0 600 600">
+        <defs><path id="pa-circle" d="M300,300 m-260,0 a260,260 0 1,1 520,0 a260,260 0 1,1 -520,0" /></defs>
+        <text><textPath href="#pa-circle" textLength="1630">IDEA · GUION · GRABACIÓN · EDICIÓN · PUBLICACIÓN · CONTENIDO VERTICAL ·</textPath></text>
+      </svg>
+      <div class="pa-marks" data-pa-marks>
+        {[[8, 14], [46, 9], [88, 22], [16, 82], [62, 88], [92, 70], [34, 46], [74, 42]].map(([x, y], i) => (
+          <span class="pa-mark" style={`left:${x}%;top:${y}%;--d:${0.5 + (i % 3) * 0.4}`}></span>
+        ))}
+      </div>
+    </div>
+
     <ul class="pa-words display">
       {process.map((s) => <li><span class="pa-w" data-pa-w>{s.title}</span></li>)}
     </ul>
@@ -36,6 +50,39 @@ const split = (t: string) => {
     gap: 5vw;
     padding: 12vh var(--gutter);
   }
+  /* Fondo dinámico */
+  .pa-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .pa-words, .pa-copy { position: relative; z-index: 1; }
+  .pa-light {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 70vmax;
+    height: 70vmax;
+    margin: -35vmax 0 0 -35vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 214, 170, 0.13), rgba(255, 214, 170, 0.04) 55%, transparent);
+    will-change: transform;
+  }
+  .pa-ring {
+    position: absolute;
+    right: -12vmin;
+    top: 50%;
+    width: min(92vh, 900px);
+    height: auto;
+    margin-top: calc(min(92vh, 900px) / -2);
+    overflow: visible;
+    will-change: transform;
+  }
+  .pa-ring text { font-family: var(--display); font-size: 34px; letter-spacing: 0.06em; fill: none; stroke: rgba(245, 243, 238, 0.12); stroke-width: 0.8; }
+  .pa-marks { position: absolute; inset: -4%; will-change: transform; }
+  .pa-mark { position: absolute; width: 22px; height: 22px; opacity: 0.35; animation: markPulse 3.2s ease-in-out infinite; animation-delay: calc(var(--d) * -2s); }
+  .pa-mark::before, .pa-mark::after { content: ''; position: absolute; background: var(--fg); }
+  .pa-mark::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .pa-mark::after { top: 50%; left: 0; right: 0; height: 1px; }
+  @keyframes markPulse { 50% { opacity: 0.08; transform: scale(0.7) rotate(45deg); } }
+  @media (prefers-reduced-motion: reduce) { .pa-mark { animation: none; } }
+
   .pa-words { list-style: none; font-size: min(9.5vw, 15vh); line-height: 1.04; }
   .pa-w { display: inline-block; transition: color 0.5s var(--ease), -webkit-text-stroke-color 0.5s; }
 
@@ -62,6 +109,8 @@ const split = (t: string) => {
     .pa-t { font-size: clamp(1.35rem, 6vw, 1.7rem); max-width: none; }
     :global(.js) .pa-pin { padding: 84px var(--gutter) 4svh; grid-template-rows: auto auto; align-content: center; gap: 4svh; }
     :global(.js) .pa-copy { height: 13rem; }
+    .pa-ring { right: auto; left: 50%; width: 120vw; margin-left: -60vw; margin-top: -60vw; }
+    .pa-ring text { stroke: rgba(245, 243, 238, 0.09); }
     :global(.js) .pa-t { top: 0; transform: none; }
   }
 </style>

@@ -2,11 +2,22 @@
 // Carga mínima: "BYTUCHI" en contorno que se rellena de abajo hacia arriba.
 // Tiene el mismo tamaño y posición que el título del hero, así que al
 // desvanecerse el traspaso es invisible.
+const steps = [
+  'Preparando el guion',
+  'Encendiendo las luces',
+  'Ajustando el encuadre',
+  'Grabando',
+  'Editando al ritmo',
+  'Listo para publicar',
+];
 ---
 <div class="preloader" data-preloader aria-hidden="true">
   <div class="pl-word display">
     <span class="pl-out">BYTUCHI</span>
     <span class="pl-fill" data-pl-fill>BYTUCHI</span>
+    <div class="pl-status">
+      {steps.map((t) => <span data-pl-step>{t}<i class="dots"><b>.</b><b>.</b><b>.</b></i></span>)}
+    </div>
   </div>
 </div>
 
@@ -27,6 +38,29 @@
     white-space: nowrap;
     opacity: 0;
   }
+  /* Frases de estado bajo la palabra (no afectan su posición) */
+  .pl-status {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0.6rem;
+    height: 1.5em;
+    width: 100vw;
+    overflow: hidden;
+    font-family: var(--sans);
+    font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--mute);
+    text-align: center;
+  }
+  .pl-status span { position: absolute; left: 0; right: 0; top: 0; line-height: 1.5; transform: translateY(110%); }
+  .dots b { font-weight: 500; animation: dot 1.2s infinite; opacity: 0.2; }
+  .dots b:nth-child(2) { animation-delay: 0.2s; }
+  .dots b:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 30% { opacity: 1; } 60%, 100% { opacity: 0.2; } }
   .pl-out { color: transparent; -webkit-text-stroke: 1.5px rgba(245, 243, 238, 0.35); }
   .pl-fill {
     position: absolute;

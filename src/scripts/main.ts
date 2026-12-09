@@ -63,12 +63,27 @@ async function runPreloader() {
   const word = $('.pl-word', pl);
   await Promise.race([document.fonts.load('1em Anton'), new Promise((r) => setTimeout(r, 1500))]);
   gsap.to(word, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+  // frases de estado que cambian según avanza la carga
+  const steps = $$('[data-pl-step]', pl);
+  gsap.set(steps, { y: 0, yPercent: 110 });
+  let shown = -1;
+  const showStep = (i: number) => {
+    if (i === shown) return;
+    if (shown > -1) gsap.to(steps[shown], { yPercent: -110, duration: 0.45, ease: 'power3.in', overwrite: true });
+    gsap.fromTo(steps[i], { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: 'expo.out', delay: shown > -1 ? 0.12 : 0, overwrite: true });
+    shown = i;
+  };
   const obj = { v: 0 };
-  const paint = () => (fill.style.clipPath = `inset(${100 - obj.v}% 0 0 0)`);
+  const paint = () => {
+    fill.style.clipPath = `inset(${100 - obj.v}% 0 0 0)`;
+    showStep(obj.v >= 100 ? steps.length - 1 : Math.min(steps.length - 2, Math.floor((obj.v / 100) * (steps.length - 1))));
+  };
+  paint();
   // se rellena hasta ~85% sola y termina cuando todo cargó
-  await new Promise<void>((res) => gsap.to(obj, { v: 85, duration: 1.6, ease: 'power2.inOut', onUpdate: paint, onComplete: res }));
+  await new Promise<void>((res) => gsap.to(obj, { v: 85, duration: 3, ease: 'power1.inOut', onUpdate: paint, onComplete: res }));
   await Promise.race([loaded, new Promise((r) => setTimeout(r, 4000))]);
-  await new Promise<void>((res) => gsap.to(obj, { v: 100, duration: 0.5, ease: 'power2.out', onUpdate: paint, onComplete: res }));
+  await new Promise<void>((res) => gsap.to(obj, { v: 100, duration: 0.7, ease: 'power2.out', onUpdate: paint, onComplete: res }));
+  await new Promise((r) => setTimeout(r, 500));
   // traspaso: el título del hero ya está en el mismo lugar, debajo
   gsap.set('.hc-i', { y: 0, yPercent: 0 });
   intro();
@@ -254,6 +269,20 @@ function setupProcess() {
   const texts = $$('[data-pa-t]');
   const n = words.length;
   // Cada texto se divide en palabras con máscara
+  // Fondo: luz que cambia de lugar en cada paso, anillo que gira con el scroll,
+  // marcas de visor con parallax del mouse
+  const light = $('[data-pa-light]');
+  const ring = $('[data-pa-ring]');
+  const marks = $('[data-pa-marks]');
+  const lightSpots = [[-28, -20], [18, -26], [-10, 18], [26, 14], [0, -4]];
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const mx = gsap.quickTo(marks, 'x', { duration: 1.2, ease: 'power3' });
+    const my = gsap.quickTo(marks, 'y', { duration: 1.2, ease: 'power3' });
+    $('[data-pa]').addEventListener('pointermove', (e) => {
+      mx((e.clientX / innerWidth - 0.5) * -40);
+      my((e.clientY / innerHeight - 0.5) * -40);
+    });
+  }
   const splits = texts.map((t) => SplitText.create(t, { type: 'words', mask: 'words' }));
   splits.forEach((s) => gsap.set(s.words, { yPercent: 110, rotate: 4 }));
   let current = -1;
@@ -261,6 +290,8 @@ function setupProcess() {
   const go = (i: number) => {
     const prev = current;
     current = i;
+    const [lx, ly] = lightSpots[i % lightSpots.length];
+    gsap.to(light, { xPercent: lx, yPercent: ly, scale: 0.9 + (i % 2) * 0.25, duration: 1.6, ease: 'expo.inOut', overwrite: true });
     words.forEach((w, j) => {
       w.classList.toggle('is-on', j === i);
       gsap.to(w, { x: j === i ? '0.12em' : 0, duration: 0.7, ease: 'expo.out' });
@@ -286,6 +317,7 @@ function setupProcess() {
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: (s) => {
+      gsap.set(ring, { rotation: s.progress * 200 });
       const i = Math.min(n - 1, Math.floor(s.progress * n));
       if (i !== current) go(i);
     },
