@@ -1,0 +1,43 @@
+---
+// Google Analytics 4. Solo se activa si existe PUBLIC_GA_ID (variable de entorno
+// en Netlify). El script de Google se descarga tras la primera interacción (o a
+// los 8 s) para no frenar la carga; los eventos previos quedan en cola.
+const gaId = import.meta.env.PUBLIC_GA_ID;
+---
+{gaId && (
+  <script is:inline define:vars={{ gaId }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', gaId);
+
+    var loaded = false;
+    var triggers = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+      document.head.appendChild(s);
+    }
+    triggers.forEach(function (t) { addEventListener(t, load, { once: true, passive: true }); });
+    addEventListener('load', function () { setTimeout(load, 8000); });
+
+    // Eventos de contacto e interés
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (a) {
+        var h = a.href;
+        if (h.indexOf('wa.me/') > -1) gtag('event', 'generate_lead', { method: 'whatsapp' });
+        else if (h.indexOf('mailto:') === 0) gtag('event', 'generate_lead', { method: 'email' });
+        else if (h.indexOf('instagram.com') > -1) gtag('event', 'instagram_click');
+      }
+      var r = e.target.closest('[data-reel]');
+      if (r) gtag('event', 'video_open', { video_title: r.dataset.title });
+    }, true);
+    document.addEventListener('toggle', function (e) {
+      if (e.target.open) gtag('event', 'faq_open', { question: e.target.querySelector('summary').textContent.trim() });
+    }, true);
+  </script>
+)}

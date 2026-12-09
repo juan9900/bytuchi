@@ -1,3 +1,23 @@
+/* Fuentes autoalojadas (subset latin) */
+@font-face {
+  font-family: 'Anton';
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
 :root {
   --bg: #000;
   --fg: #f5f3ee;
@@ -147,7 +167,7 @@ button {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   pointer-events: none;
 }
-.reel figcaption {
+.reel-cap {
   position: absolute;
   left: 0.9rem;
   right: 0.9rem;

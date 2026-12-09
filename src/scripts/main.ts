@@ -59,10 +59,6 @@ async function runPreloader() {
     new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }))),
     heroReady,
   ]);
-  // espera la tipografía antes de mostrar la palabra (evita ver la fuente de respaldo)
-  const word = $('.pl-word', pl);
-  await Promise.race([document.fonts.load('1em Anton'), new Promise((r) => setTimeout(r, 1500))]);
-  gsap.to(word, { opacity: 1, duration: 0.6, ease: 'power2.out' });
   // frases de estado que cambian según avanza la carga
   const steps = $$('[data-pl-step]', pl);
   gsap.set(steps, { y: 0, yPercent: 110 });
@@ -317,7 +313,7 @@ function setupProcess() {
       my((e.clientY / innerHeight - 0.5) * -40);
     });
   }
-  const splits = texts.map((t) => SplitText.create(t, { type: 'words', mask: 'words' }));
+  const splits = texts.map((t) => SplitText.create(t, { type: 'words', mask: 'words', aria: 'none' }));
   splits.forEach((s) => gsap.set(s.words, { yPercent: 110, rotate: 4 }));
   let current = -1;
 
@@ -400,16 +396,22 @@ function setupContact() {
     scrollTrigger: { trigger: '[data-contact]', start: 'top 55%' },
   });
   if (lite) return;
-  import('./three/ctaScene').then(({ createCtaScene }) => {
-    const s = createCtaScene($<HTMLCanvasElement>('[data-cta-canvas]'));
-    ScrollTrigger.create({
-      trigger: '[data-contact]',
-      start: 'top 90%',
-      end: 'top 10%',
-      scrub: true,
-      onUpdate: (st) => s.setAssemble(gsap.parseEase('power2.inOut')(st.progress)),
+  // La escena de partículas se descarga solo al acercarse al contacto
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    import('./three/ctaScene').then(({ createCtaScene }) => {
+      const s = createCtaScene($<HTMLCanvasElement>('[data-cta-canvas]'));
+      ScrollTrigger.create({
+        trigger: '[data-contact]',
+        start: 'top 90%',
+        end: 'top 10%',
+        scrub: true,
+        onUpdate: (st) => s.setAssemble(gsap.parseEase('power2.inOut')(st.progress)),
+      });
     });
-  });
+  }, { rootMargin: '150% 0px' });
+  near.observe($('[data-contact]'));
 }
 
 // ── Reveals genéricos de títulos ────────────────────────────────────────
@@ -421,6 +423,8 @@ function setupReveals() {
     });
   });
   addEventListener('load', () => ScrollTrigger.refresh());
+  // Abrir una pregunta cambia la altura de la página
+  $$('details').forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
 }
 
 // ── Texto que aparece línea por línea (máscara) ─────────────────────────
@@ -428,6 +432,7 @@ function revealLines(el: HTMLElement, st: ScrollTrigger.Vars) {
   if (!el) return;
   SplitText.create(el, {
     type: 'lines',
+    aria: 'none',
     mask: 'lines',
     autoSplit: true,
     onSplit: (self) =>

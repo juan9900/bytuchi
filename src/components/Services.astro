@@ -1,0 +1,26 @@
+---
+import { services } from '../data/site';
+---
+<section class="sv" id="servicios" data-section="Servicios">
+  <h2 class="display sv-h2" data-reveal>Grabo y edito<br /><span class="out">en Maracaibo.</span></h2>
+  <ul class="sv-list">
+    {services.map((s) => (
+      <li>
+        <h3 class="display">{s.name}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .sv { padding: 16vh var(--gutter) 4vh; }
+  .sv-h2 { font-size: clamp(3.2rem, 8.5vw, 10rem); margin-bottom: 8vh; }
+  .sv-list { list-style: none; }
+  .sv-list li { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: baseline; padding: 2.2rem 0; border-top: 1px solid var(--line); }
+  .sv-list h3 { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.05; }
+  .sv-list p { max-width: 40ch; color: #b5b5b5; }
+  @media (max-width: 760px) {
+    .sv-list li { grid-template-columns: 1fr; gap: 0.8rem; padding: 1.8rem 0; }
+  }
+</style>

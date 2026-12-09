@@ -81,13 +81,12 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
   const videos: HTMLVideoElement[] = [];
   const videoTex = reels.slice(0, mobile ? 2 : 6).map((_r, i) => {
     const v = document.createElement('video');
-    v.src = reels[(i * 3) % reels.length].src;
+    v.dataset.src = reels[(i * 3) % reels.length].src;
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
     v.crossOrigin = 'anonymous';
-    v.preload = 'auto';
-    v.play().catch(() => {});
+    v.preload = 'none';
     videos.push(v);
     const t = new THREE.VideoTexture(v);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -102,7 +101,9 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
   const golden = Math.PI * (3 - Math.sqrt(5));
 
   for (let i = 0; i < COUNT; i++) {
-    const tex = i % 3 === 0 && videoTex.length ? videoTex[(i / 3) % videoTex.length | 0] : posterTex[i % posterTex.length];
+    // las cards con video muestran su poster hasta que el video arranca
+    const vi = i % 3 === 0 && videoTex.length ? (i / 3) % videoTex.length | 0 : -1;
+    const tex = posterTex[vi > -1 ? (vi * 3) % reels.length : i % posterTex.length];
     const mat = new THREE.ShaderMaterial({
       vertexShader: vert,
       fragmentShader: frag,
@@ -124,6 +125,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
     m.position.set(Math.cos(a) * radius * 1.25, Math.sin(a) * radius * 0.85, -i * (DEPTH / COUNT) + 1);
     m.rotation.set((Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.35 - Math.cos(a) * 0.25, (Math.random() - 0.5) * 0.2);
     m.userData.baseRot = m.rotation.clone();
+    if (vi > -1) videos[vi].addEventListener('playing', () => (mat.uniforms.uTex.value = videoTex[vi]), { once: true });
     group.add(m);
     planes.push(m);
   }
@@ -147,8 +149,10 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
   addEventListener('resize', resize);
 
   let visible = true;
+  let started = false;
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
+    if (!started) return;
     videos.forEach((v) => (visible ? v.play().catch(() => {}) : v.pause()));
   });
   io.observe(canvas);
@@ -157,7 +161,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
   let raf = 0;
   const tick = () => {
     raf = requestAnimationFrame(tick);
-    if (!visible) return;
+    if (!visible || !started) return;
     const t = (performance.now() - t0) / 1000;
     state.velS += (state.vel - state.velS) * 0.08;
     state.mxs += (state.mx - state.mxs) * 0.05;
@@ -184,12 +188,18 @@ export function createHeroScene(canvas: HTMLCanvasElement): HeroScene {
     }
     renderer.render(scene, camera);
   };
+  renderer.compile(scene, camera);
   tick();
 
   return {
     setProgress(p) { state.progress = p; },
     setVelocity(v) { state.vel = v; },
     intro() {
+      started = true;
+      videos.forEach((v) => {
+        v.src = v.dataset.src!;
+        v.play().catch(() => {});
+      });
       const start = performance.now();
       const step = () => {
         const k = Math.min(1, (performance.now() - start) / 1800);

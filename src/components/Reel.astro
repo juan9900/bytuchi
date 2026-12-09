@@ -1,9 +1,10 @@
 ---
-import type { Reel } from '../data/videos';
+import { categories, type Reel } from '../data/videos';
 interface Props { reel: Reel; index?: number; class?: string; eager?: boolean }
 const { reel, class: cls = '', eager = false } = Astro.props;
+const rubro = categories.find((c) => c.id === reel.category)!.name;
 ---
-<figure
+<div
   class:list={['reel', cls]}
   data-reel
   data-src={reel.src}
@@ -11,9 +12,9 @@ const { reel, class: cls = '', eager = false } = Astro.props;
   data-cursor="play"
   tabindex="0"
   role="button"
-  aria-label={`Ver video: ${reel.title}`}
+  aria-label={`${reel.brand}: ver video ${reel.title}`}
 >
-  <img src={reel.poster} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width="540" height="960" />
+  <img src={reel.poster} alt={`Video vertical de ${rubro.toLowerCase()} (${reel.brand.toLowerCase()}) por bytuchi, Maracaibo`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="540" height="960" />
   <video muted loop playsinline preload="none" aria-hidden="true"></video>
-  <figcaption><span>{reel.brand}</span></figcaption>
-</figure>
+  <span class="reel-cap">{reel.brand}</span>
+</div>

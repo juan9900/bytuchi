@@ -1,40 +1,98 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+import antonFont from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import Analytics from '../components/Analytics.astro';
+import { site, services, faqs } from '../data/site';
+
 interface Props { title?: string; description?: string }
 const { title = site.title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL('/og.jpg', site.url).href;
+const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
+
+const id = (hash: string) => `${site.url}/#${hash}`;
+const maracaibo = { '@type': 'City', name: 'Maracaibo', containedInPlace: { '@type': 'State', name: 'Zulia' } };
+const address = { '@type': 'PostalAddress', addressLocality: 'Maracaibo', addressRegion: 'Zulia', addressCountry: 'VE' };
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: 'Creadora de contenido vertical',
-  sameAs: [site.instagram],
-  address: site.city,
+  '@graph': [
+    { '@type': 'WebSite', '@id': id('web'), url: `${site.url}/`, name: site.name, inLanguage: 'es-VE', publisher: { '@id': id('negocio') } },
+    {
+      '@type': 'Person',
+      '@id': id('persona'),
+      name: site.personName,
+      alternateName: site.name,
+      jobTitle: 'Creadora de contenido y editora de video',
+      url: `${site.url}/`,
+      sameAs: [site.instagram],
+      homeLocation: maracaibo,
+      knowsAbout: ['Grabación de video vertical', 'Edición de video', 'Reels de Instagram', 'TikTok', 'YouTube Shorts'],
+      worksFor: { '@id': id('negocio') },
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': id('negocio'),
+      name: site.name,
+      description: site.description,
+      url: `${site.url}/`,
+      image: ogImage,
+      logo: `${site.url}/icon-512.png`,
+      telephone: `+${site.whatsapp}`,
+      email: site.email,
+      address,
+      areaServed: maracaibo,
+      founder: { '@id': id('persona') },
+      sameAs: [site.instagram],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Servicios de video',
+        itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.text } })),
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': id('faq'),
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
 };
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es-VE">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={site.personName} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
+    <link rel="canonical" href={canonical} />
+    <meta name="geo.region" content="VE-V" />
+    <meta name="geo.placename" content="Maracaibo" />
     <meta name="theme-color" content="#000000" />
+    {gsc && <meta name="google-site-verification" content={gsc} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/posters/comida-1.jpg" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="bytuchi: grabación y edición de videos en Maracaibo" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href={antonFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rm' : 'js');
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <Analytics />
   </head>
   <body class="is-loading">
     <slot />
