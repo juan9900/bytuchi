@@ -46,9 +46,7 @@ setupHero();
 setupManifesto();
 setupFormat();
 setupChapters();
-setupProcessA();
-setupProcessB();
-setupProcessC();
+setupProcess();
 setupWall();
 setupContact();
 setupReveals();
@@ -257,78 +255,42 @@ function setupChapters() {
   });
 }
 
-// ── Proceso (3 versiones para elegir) ───────────────────────────────────
-// Activa un paso: marca .is-on y reproduce solo el video activo
-function activate(groups: HTMLElement[][], videos: HTMLVideoElement[], i: number) {
-  groups.forEach((g) => g.forEach((el, j) => el.classList.toggle('is-on', j === i)));
-  videos.forEach((v, j) => {
-    v.classList.toggle('is-on', j === i);
-    if (j === i) v.play().catch(() => {});
-    else v.pause();
-  });
-}
-
-function pinSteps(trigger: string, onStep: (i: number) => void, onProgress?: (p: number) => void, steps = 5) {
+// ── Proceso: un paso a la vez (lista en escritorio, reel tipo historia en móvil)
+function setupProcess() {
+  const words = $$('[data-pa-w]');
+  const texts = $$('[data-pa-t]');
+  const mwords = $$('[data-pa-m]');
+  const bars = $$('[data-pa-bar]');
+  const videos = $$<HTMLVideoElement>('[data-pa-v]');
+  const n = words.length;
   let current = -1;
+
+  const go = (i: number) => {
+    current = i;
+    [words, texts, mwords].forEach((g) => g.forEach((el, j) => el.classList.toggle('is-on', j === i)));
+    videos.forEach((v, j) => {
+      v.classList.toggle('is-on', j === i);
+      if (j === i) v.play().catch(() => {});
+      else v.pause();
+    });
+  };
+
   ScrollTrigger.create({
-    trigger,
+    trigger: '[data-pa]',
     start: 'top top',
-    end: () => (isMobile() ? '+=300%' : '+=400%'),
+    end: () => (isMobile() ? '+=320%' : '+=400%'),
     pin: true,
     scrub: true,
     invalidateOnRefresh: true,
     onUpdate: (s) => {
-      onProgress?.(s.progress);
-      const i = Math.min(steps - 1, Math.floor(s.progress * steps));
-      if (i !== current) { current = i; onStep(i); }
+      // barras de historia: se llenan según el avance dentro de cada paso
+      bars.forEach((b, j) => gsap.set(b, { scaleX: gsap.utils.clamp(0, 1, s.progress * n - j) }));
+      const i = Math.min(n - 1, Math.floor(s.progress * n));
+      if (i !== current) go(i);
     },
-    onToggle: (s) => { if (!s.isActive) $$<HTMLVideoElement>(`${trigger} video`).forEach((v) => v.pause()); else if (current >= 0) onStep(current); },
+    onToggle: (s) => { if (!s.isActive) videos.forEach((v) => v.pause()); else if (current >= 0) go(current); },
   });
-  onStep(0);
-}
-
-// A · Lista gigante + reel
-function setupProcessA() {
-  const words = $$('[data-pa-w]');
-  const texts = $$('[data-pa-t]');
-  const videos = $$<HTMLVideoElement>('[data-pa-v]');
-  pinSteps('[data-pa]', (i) => activate([words, texts], videos, i));
-}
-
-// B · Teléfono al centro, la palabra cruza por detrás
-function setupProcessB() {
-  const words = $$('[data-pb-w]');
-  const texts = $$('[data-pb-t]');
-  const videos = $$<HTMLVideoElement>('[data-pb-v]');
-  const n = words.length;
-  pinSteps('[data-pb]', (i) => activate([texts], videos, i), (p) => {
-    words.forEach((w, j) => {
-      // cada palabra cruza de derecha a izquierda durante su tramo
-      const t = gsap.utils.clamp(-0.2, 1.2, p * n - j);
-      const x = gsap.utils.interpolate(innerWidth, -w.offsetWidth, t);
-      gsap.set(w, { x, yPercent: -50, opacity: t > -0.1 && t < 1.1 ? 1 : 0 });
-    });
-  });
-}
-
-// C · Cinco reels en fila: el activo se abre
-function setupProcessC() {
-  const row = $('[data-pc] .pc-row');
-  const cards = $$('[data-pc-card]');
-  const videos = cards.map((c) => $<HTMLVideoElement>('video', c));
-  let active = 0;
-  const layout = (i: number, instant = false) => {
-    active = i;
-    const R = row.clientWidth;
-    const h = row.clientHeight;
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 10;
-    const W = Math.min((h * 9) / 16, R * 0.62);
-    const rest = (R - W - gap * (cards.length - 1)) / (cards.length - 1);
-    cards.forEach((c, j) => gsap.to(c, { flexBasis: j === i ? W : rest, flexGrow: 0, duration: instant ? 0 : 0.9, ease: 'expo.inOut' }));
-  };
-  pinSteps('[data-pc]', (i) => { activate([cards], videos, i); layout(i); });
-  addEventListener('resize', () => layout(active, true));
-  layout(0, true);
+  go(0);
 }
 
 // ── Muro de reels con parallax por columna ──────────────────────────────
