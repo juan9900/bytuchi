@@ -25,7 +25,8 @@ const columns = Array.from({ length: cols }, (_, c) => reels.filter((_, i) => i 
   .rw-col { display: grid; gap: clamp(10px, 1.4vw, 24px); }
   .rw-col:nth-child(2n) { margin-top: 12vh; }
   @media (max-width: 760px) {
-    .rw-grid { grid-template-columns: repeat(2, 1fr); }
-    .rw-col:nth-child(n + 3) { display: contents; }
+    /* Móvil: grilla limpia de 2 columnas (las columnas se disuelven, sin parallax) */
+    .rw-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .rw-col { display: contents; }
   }
 </style>

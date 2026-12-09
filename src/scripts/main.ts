@@ -362,21 +362,36 @@ function setupProcess() {
 
 // ── Muro de reels con parallax por columna ──────────────────────────────
 function setupWall() {
-  $$('[data-wall-col]').forEach((col) => {
-    gsap.fromTo(col, { yPercent: 0 }, {
-      yPercent: Number(col.dataset.speed) * (innerWidth < 760 ? 0.4 : 1),
-      ease: 'none',
-      scrollTrigger: { trigger: '[data-wall]', start: 'top bottom', end: 'bottom top', scrub: true },
+  const mm = gsap.matchMedia();
+  // Escritorio: columnas con parallax y reveal de todo el muro
+  mm.add('(min-width: 761px)', () => {
+    $$('[data-wall-col]').forEach((col) => {
+      gsap.fromTo(col, { yPercent: 0 }, {
+        yPercent: Number(col.dataset.speed),
+        ease: 'none',
+        scrollTrigger: { trigger: '[data-wall]', start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    });
+    gsap.from('[data-wall] .reel', {
+      clipPath: 'inset(100% 0% 0% 0% round 20px)',
+      duration: 1.4,
+      ease: 'expo.out',
+      stagger: { each: 0.06, from: 'random' },
+      scrollTrigger: { trigger: '.rw-grid', start: 'top 80%' },
     });
   });
-  gsap.from('[data-wall] .reel', {
-    clipPath: 'inset(100% 0% 0% 0% round 20px)',
-    duration: 1.4,
-    ease: 'expo.out',
-    stagger: { each: 0.06, from: 'random' },
-    scrollTrigger: { trigger: '.rw-grid', start: 'top 80%' },
+  // Móvil: grilla fija; cada fila aparece al entrar en pantalla
+  mm.add('(max-width: 760px)', () => {
+    const reels = $$('[data-wall] .reel');
+    gsap.set(reels, { clipPath: 'inset(100% 0% 0% 0% round 14px)' });
+    ScrollTrigger.batch(reels, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (els) => gsap.to(els, { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.1, ease: 'expo.out', stagger: 0.08 }),
+    });
   });
 }
+
 
 // ── Contacto ────────────────────────────────────────────────────────────
 function setupContact() {
