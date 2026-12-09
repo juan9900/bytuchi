@@ -19,6 +19,7 @@ const word = '¿Grabamos?';
   <footer class="ft mono">
     <span>© {new Date().getFullYear()} {site.name}</span>
     <span>{site.city}</span>
+    <p class="ft-credit">Sitio web desarrollado por <a href="https://lauretta.dev" target="_blank" rel="noopener" data-cursor="link">Juan Lauretta</a></p>
   </footer>
 </section>
 
@@ -44,5 +45,8 @@ const word = '¿Grabamos?';
   .ct-btn:hover b { transform: translate(3px, -3px) rotate(45deg); }
   .ct-link { color: #cfcfcf; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
   .ct-link:hover { color: #fff; border-color: #fff; }
-  .ft { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.4rem var(--gutter); border-top: 1px solid var(--line); color: var(--mute); }
+  .ft-credit { flex-basis: 100%; font-size: 0.62rem; color: #4a4a4a; letter-spacing: 0.1em; }
+  .ft-credit a { color: inherit; border-bottom: 1px solid transparent; transition: color 0.3s, border-color 0.3s; }
+  .ft-credit a:hover { color: var(--fg); border-color: var(--fg); }
+  .ft { position: relative; z-index: 2; background: var(--bg); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.4rem var(--gutter); border-top: 1px solid var(--line); color: var(--mute); }
 </style>
