@@ -87,7 +87,10 @@ import { waLink } from '../data/site';
   .nav-cta:hover { background: var(--fg); color: #000; }
   .nav-cta::after { display: none; }
   @media (max-width: 760px) {
-    .nav { grid-template-columns: 1fr auto; padding: 10px var(--gutter); }
+    .nav { grid-template-columns: 1fr auto; grid-template-rows: 56px; padding: 10px var(--gutter); }
+    /* Móvil: logo más grande, centrado con el botón y sin achicarse al hacer scroll */
+    .nav-logo { align-self: center; font-size: 2.9rem; line-height: 0.9; padding-top: 0.06em; }
+    :global(.nav.is-solid) .nav-logo { transform: none; }
     .nav-tc { display: none; }
     .nav-links a:not(.nav-cta) { display: none; }
   }
